@@ -608,41 +608,48 @@
                 </div>
 
                 <!-- QUIZ PLAY AREA (TERKUNCI PENUH SAAT AKTIF) -->
-                <div id="formatifPlayArea" class="hidden fixed inset-0 z-[125] w-screen h-screen overflow-y-auto bg-slate-950/98 backdrop-blur-md p-4 md:p-8 flex flex-col justify-between select-none">
-                    <div class="w-full max-w-4xl mx-auto glass-card p-5 md:p-8 rounded-3xl shadow-2xl border-2 border-red-500/50 my-auto">
-                        <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b border-white/10 pb-4">
-                            <div class="flex items-center gap-3">
-                                <span class="text-sm font-bold text-red-400">Soal <span id="qCurrentIdx">1</span> dari <span id="qTotal">0</span></span>
-                                <span id="formatifTimerBadge" class="hidden bg-slate-800 border border-amber-500/40 text-amber-300 px-3 py-1 rounded-lg text-xs font-mono font-bold">
-                                    <i class="fa-solid fa-clock mr-1"></i> <span id="formatifTimerText">00:00</span>
-                                </span>
+                <div id="formatifPlayArea" class="hidden fixed inset-0 z-[125] w-screen h-screen overflow-hidden bg-slate-950/98 backdrop-blur-md p-3 md:p-6 flex flex-col justify-center select-none">
+                    <div class="w-full max-w-4xl mx-auto h-full max-h-[94vh] glass-card p-4 md:p-7 rounded-3xl shadow-2xl border-2 border-red-500/50 flex flex-col overflow-hidden">
+                        <!-- BAGIAN ATAS TERKUNCI SAMPAI TEKS & MEDIA SOAL -->
+                        <div class="shrink-0">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3 border-b border-white/10 pb-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-sm font-bold text-red-400">Soal <span id="qCurrentIdx">1</span> dari <span id="qTotal">0</span></span>
+                                    <span id="formatifTimerBadge" class="hidden bg-slate-800 border border-amber-500/40 text-amber-300 px-3 py-1 rounded-lg text-xs font-mono font-bold">
+                                        <i class="fa-solid fa-clock mr-1"></i> <span id="formatifTimerText">00:00</span>
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span id="formatifViolationBadge" class="bg-slate-800 border border-slate-700 text-amber-300 px-3 py-1 rounded-lg text-xs font-bold">
+                                        Status Kunci: Aman
+                                    </span>
+                                    <button type="button" onclick="app.requestExamFullscreen()" title="Aktifkan Layar Penuh" class="text-xs bg-red-950/60 hover:bg-red-900/60 border border-red-500/40 px-3 py-1 rounded-lg text-red-300 font-semibold cursor-pointer">
+                                        <i class="fa-solid fa-expand mr-1"></i> Layar Terkunci
+                                    </button>
+                                    <button type="button" onclick="app.promptExitFormatif()" title="Keluar Paksa (Khusus Guru)" class="text-xs bg-red-600 hover:bg-red-700 px-3 py-1 rounded-lg text-white font-bold cursor-pointer">
+                                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar
+                                    </button>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <span id="formatifViolationBadge" class="bg-slate-800 border border-slate-700 text-amber-300 px-3 py-1 rounded-lg text-xs font-bold">
-                                    Status Kunci: Aman
-                                </span>
-                                <button type="button" onclick="app.requestExamFullscreen()" title="Aktifkan Layar Penuh" class="text-xs bg-red-950/60 hover:bg-red-900/60 border border-red-500/40 px-3 py-1 rounded-lg text-red-300 font-semibold cursor-pointer">
-                                    <i class="fa-solid fa-expand mr-1"></i> Layar Terkunci
-                                </button>
-                                <button type="button" onclick="app.promptExitFormatif()" title="Keluar Paksa (Khusus Guru)" class="text-xs bg-red-600 hover:bg-red-700 px-3 py-1 rounded-lg text-white font-bold cursor-pointer">
-                                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar
-                                </button>
+
+                            <!-- KOTAK NAVIGASI NOMOR SOAL MEMANJANG KE SAMPING (HIJAU JIKA SUDAH DIJAWAB) -->
+                            <div class="mb-4 bg-slate-900/80 border border-slate-700/80 rounded-2xl p-3">
+                                <div class="flex items-center justify-between text-[11px] text-gray-400 mb-2">
+                                    <span class="font-semibold"><i class="fa-solid fa-grip text-brand-orange mr-1"></i> Navigasi Nomor Soal:</span>
+                                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Sudah dijawab</span>
+                                </div>
+                                <div id="formatifNumberBoxes" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
                             </div>
+
+                            <div id="qText" class="text-base md:text-xl font-semibold text-white mb-3 sheet-text text-justify-custom leading-relaxed max-h-36 md:max-h-44 overflow-y-auto pr-1"></div>
+                            <div id="qMediaContainer" class="hidden mb-3 max-h-48 overflow-y-auto pr-1"></div>
                         </div>
 
-                        <!-- KOTAK NAVIGASI NOMOR SOAL MEMANJANG KE SAMPING (HIJAU JIKA SUDAH DIJAWAB) -->
-                        <div class="mb-5 bg-slate-900/80 border border-slate-700/80 rounded-2xl p-3">
-                            <div class="flex items-center justify-between text-[11px] text-gray-400 mb-2">
-                                <span class="font-semibold"><i class="fa-solid fa-grip text-brand-orange mr-1"></i> Navigasi Nomor Soal:</span>
-                                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Sudah dijawab</span>
-                            </div>
-                            <div id="formatifNumberBoxes" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
-                        </div>
+                        <!-- AREA PILIHAN GANDA SAJA YANG BISA DI-SCROLL NAIK TURUN -->
+                        <div id="qOptionsContainer" class="flex-1 min-h-0 overflow-y-auto space-y-3 pr-1 my-2"></div>
 
-                        <div id="qText" class="text-base md:text-xl font-semibold text-white mb-6 sheet-text text-justify-custom leading-relaxed"></div>
-                        <div id="qMediaContainer" class="hidden mb-6"></div>
-                        <div id="qOptionsContainer" class="space-y-3 mb-8"></div>
-                        <div class="flex justify-between items-center pt-4 border-t border-white/10">
+                        <!-- TOMBOL KEMBALI, SELANJUTNYA & SELESAI TERKUNCI DI PALING BAWAH -->
+                        <div class="shrink-0 flex justify-between items-center pt-4 mt-2 border-t border-white/10 bg-slate-900/40">
                             <button type="button" id="btnQuizPrev" onclick="app.quizNav(-1)" class="bg-slate-800 hover:bg-slate-700 text-white px-5 py-3 rounded-xl font-bold text-xs md:text-sm cursor-pointer"><i class="fa-solid fa-arrow-left mr-2"></i> Sebelumnya</button>
                             <button type="button" id="btnQuizNext" onclick="app.quizNav(1)" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-bold text-xs md:text-sm cursor-pointer">Selanjutnya <i class="fa-solid fa-arrow-right ml-2"></i></button>
                             <button type="button" id="btnQuizSubmit" onclick="app.submitFormatif()" class="hidden bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-bold text-xs md:text-sm cursor-pointer"><i class="fa-solid fa-check-double mr-2"></i> Selesai &amp; Kirim</button>
