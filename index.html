@@ -1563,7 +1563,21 @@
                 const clean = url.trim().replace(/^["']|["']$/g, '');
                 const ytMatch = clean.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
                 if (ytMatch) {
-                    return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}" allowfullscreen></iframe>`;
+                    const timeMatch = clean.match(/[?&](?:t|start)=([0-9hms]+)/i);
+                    let startParam = '';
+                    if (timeMatch) {
+                        const rawTime = timeMatch[1];
+                        if (/^\d+$/.test(rawTime)) {
+                            startParam = `?start=${rawTime}`;
+                        } else {
+                            const h = (rawTime.match(/(\d+)h/i) || [0, 0])[1];
+                            const m = (rawTime.match(/(\d+)m/i) || [0, 0])[1];
+                            const s = (rawTime.match(/(\d+)s/i) || [0, 0])[1];
+                            const totalSec = (parseInt(h, 10) * 3600) + (parseInt(m, 10) * 60) + parseInt(s, 10);
+                            if (totalSec > 0) startParam = `?start=${totalSec}`;
+                        }
+                    }
+                    return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}${startParam}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
                 }
 
                 // Ekstrak ID file Google Drive dari berbagai format URL
@@ -1598,7 +1612,7 @@
                         return;
                     }
 
-                    const tagMatch = line.match(/^\[(?:img|gambar|foto|image|media)\s*:\s*(.+?)\]$/i);
+                    const tagMatch = line.match(/^\[(?:img|gambar|foto|image|media|video|vid|youtube)\s*:\s*(.+?)\]$/i);
                     if (tagMatch) {
                         const mediaHtml = this.formatMediaEmbed(tagMatch[1].trim());
                         html += `<div class="media-container my-3">${mediaHtml}</div>`;
