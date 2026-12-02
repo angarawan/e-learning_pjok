@@ -1011,7 +1011,7 @@
     </div>
 
     <script>
-        const GAS_URL = "https://script.google.com/macros/s/AKfycbweIbZY34wD1UcB8OeCEZxizs_1OT7E33xkZAg_MYYc2SXJFaPKKxHYnnL283oYkc_b/exec";
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbznU3jNj7CD7iR5aLa2f2P6dKkNik0AcsMM0fzj5LlPf3x3zV8DRpj4NbuWURFpQwrE/exec";
         const STORAGE_KEY = "pjok_digital_session_v1";
         window.app = window.app || {};
 
@@ -2199,11 +2199,17 @@
 
                 const preparedQuestions = (questions || []).map((q, qIdx) => {
                     const originalCorrectIdx = Math.max(0, (Number(q.answer) || 1) - 1);
-                    const wrappedOptions = (q.options || []).map((optText, oIdx) => ({
-                        text: optText,
-                        originalIndex: oIdx,
-                        isCorrect: oIdx === originalCorrectIdx
-                    }));
+                    const wrappedOptions = [];
+                    (q.options || []).forEach((optText, oIdx) => {
+                        const trimmedOpt = String(optText || '').trim();
+                        if (trimmedOpt !== '') {
+                            wrappedOptions.push({
+                                text: trimmedOpt,
+                                originalIndex: oIdx,
+                                isCorrect: oIdx === originalCorrectIdx
+                            });
+                        }
+                    });
                     const shuffledOptions = shuffleArray(wrappedOptions);
                     const newCorrectIdx = shuffledOptions.findIndex(item => item.isCorrect);
 
@@ -2820,23 +2826,33 @@
                 const letters = ['A', 'B', 'C', 'D', 'E'];
                 let correctCount = 0;
 
-                // Petakan jawaban sesuai urutan asli soal di Spreadsheet beserta huruf asli (A/B/C/D/E) & status Benar/Salah
-                const orderedResults = origQuestions.map((origQ, origIdx) => {
-                    const activeIdx = activeQuestions.findIndex(aq =>
-                        (typeof aq.qNum === 'number' && aq.qNum === origIdx) ||
-                        (origQ.id && aq.id === origQ.id) ||
-                        aq.text === origQ.text
-                    );
-                    const qObj = activeIdx !== -1 ? activeQuestions[activeIdx] : origQ;
-                    const chosenShuffledIdx = activeIdx !== -1 ? this.state.quizAnswers[activeIdx] : null;
-                    const hasChosen = chosenShuffledIdx !== null && chosenShuffledIdx !== undefined;
+                // Petakan jawaban tepat berdasarkan qNum/id soal asli agar nomor soal tidak pernah tertukar
+                const activeByOrigIdx = {};
+                activeQuestions.forEach((aq, aIdx) => {
+                    const keyIdx = (typeof aq.qNum === 'number' && aq.qNum >= 0 && aq.qNum < origQuestions.length)
+                        ? aq.qNum
+                        : aIdx;
+                    activeByOrigIdx[keyIdx] = { question: aq, shuffledAnswerIdx: this.state.quizAnswers[aIdx] };
+                });
 
-                    // Konversi indeks tampilan acak kembali ke indeks asli (0=A, 1=B, 2=C, 3=D, 4=E) di Spreadsheet
-                    const originalChosenIdx = hasChosen
-                        ? ((Array.isArray(qObj.optionOriginalIndices) && typeof qObj.optionOriginalIndices[chosenShuffledIdx] === 'number')
-                            ? qObj.optionOriginalIndices[chosenShuffledIdx]
-                            : chosenShuffledIdx)
-                        : null;
+                const orderedResults = origQuestions.map((origQ, origIdx) => {
+                    const mapped = activeByOrigIdx[origIdx] || { question: origQ, shuffledAnswerIdx: null };
+                    const qObj = mapped.question;
+                    const chosenShuffledIdx = mapped.shuffledAnswerIdx;
+                    const hasChosen = chosenShuffledIdx !== null && chosenShuffledIdx !== undefined && chosenShuffledIdx >= 0;
+
+                    let originalChosenIdx = null;
+                    if (hasChosen) {
+                        if (Array.isArray(qObj.optionOriginalIndices) && typeof qObj.optionOriginalIndices[chosenShuffledIdx] === 'number') {
+                            originalChosenIdx = qObj.optionOriginalIndices[chosenShuffledIdx];
+                        } else {
+                            // Cadangan: cocokkan teks opsi terpilih ke daftar opsi asli soal
+                            const chosenText = String((qObj.options && qObj.options[chosenShuffledIdx]) || '').trim();
+                            const origOptList = Array.isArray(origQ.options) ? origQ.options : [];
+                            const foundOrigIdx = origOptList.findIndex(o => String(o || '').trim() === chosenText);
+                            originalChosenIdx = foundOrigIdx !== -1 ? foundOrigIdx : chosenShuffledIdx;
+                        }
+                    }
 
                     const chosenLetter = originalChosenIdx !== null
                         ? (letters[originalChosenIdx] || String(originalChosenIdx + 1))
