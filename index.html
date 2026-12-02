@@ -1011,7 +1011,7 @@
     </div>
 
     <script>
-        const GAS_URL = "https://script.google.com/macros/s/AKfycbxj1yVOfYEWVOn1o4sVWNHvPxGBCTSNxTANUQ_Cq-6WzbWVkOihSQYi7gEJmixAybWu/exec";
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbweIbZY34wD1UcB8OeCEZxizs_1OT7E33xkZAg_MYYc2SXJFaPKKxHYnnL283oYkc_b/exec";
         const STORAGE_KEY = "pjok_digital_session_v1";
         window.app = window.app || {};
 
@@ -2197,20 +2197,24 @@
                     return copy;
                 };
 
-                const preparedQuestions = (questions || []).map((q) => {
+                const preparedQuestions = (questions || []).map((q, qIdx) => {
                     const originalCorrectIdx = Math.max(0, (Number(q.answer) || 1) - 1);
                     const wrappedOptions = (q.options || []).map((optText, oIdx) => ({
                         text: optText,
+                        originalIndex: oIdx,
                         isCorrect: oIdx === originalCorrectIdx
                     }));
                     const shuffledOptions = shuffleArray(wrappedOptions);
                     const newCorrectIdx = shuffledOptions.findIndex(item => item.isCorrect);
 
                     return {
+                        qNum: typeof q.qNum === 'number' ? q.qNum : qIdx,
                         id: q.id,
                         text: q.text,
                         mediaUrl: q.mediaUrl || '',
                         options: shuffledOptions.map(item => item.text),
+                        optionOriginalIndices: shuffledOptions.map(item => item.originalIndex),
+                        originalCorrectIndex: originalCorrectIdx,
                         correctIndex: newCorrectIdx >= 0 ? newCorrectIdx : 0
                     };
                 });
@@ -2807,34 +2811,34 @@
                     clearInterval(this.state.examTimerId);
                     this.state.examTimerId = null;
                 }
-                this.exitExamFullscreen();
-
-                const d = this.state.dashboardData || {};
-                const origQuestions = d.formatif || [];
-                const activeQuestions = (this.state.activeFormatifQuestions && this.state.activeFormatifQuestions.length > 0)
-                    ? this.state.activeFormatifQuestions
-                    : origQuestions;
-                const letters = ['A', 'B', 'C', 'D', 'E'];
-                let correctCount = 0;
-
-                // Petakan jawaban sesuai urutan asli soal di Spreadsheet beserta status Benar/Salah untuk pewarnaan hijau/merah
+                // Petakan jawaban sesuai urutan asli soal di Spreadsheet beserta huruf asli (A/B/C/D/E) & status Benar/Salah
                 const orderedResults = origQuestions.map((origQ, origIdx) => {
                     const activeIdx = activeQuestions.findIndex(aq =>
-                        (origQ.id && aq.id === origQ.id) || aq.text === origQ.text
+                        (typeof aq.qNum === 'number' && aq.qNum === origIdx) ||
+                        (origQ.id && aq.id === origQ.id) ||
+                        aq.text === origQ.text
                     );
                     const qObj = activeIdx !== -1 ? activeQuestions[activeIdx] : origQ;
-                    const chosenIdx = activeIdx !== -1 ? this.state.quizAnswers[activeIdx] : null;
-                    const chosenLabel = (chosenIdx !== null && chosenIdx !== undefined)
-                        ? (letters[chosenIdx] || String(chosenIdx + 1))
+                    const chosenShuffledIdx = activeIdx !== -1 ? this.state.quizAnswers[activeIdx] : null;
+                    const hasChosen = chosenShuffledIdx !== null && chosenShuffledIdx !== undefined;
+
+                    // Konversi indeks tampilan acak kembali ke indeks asli (0=A, 1=B, 2=C, 3=D, 4=E) di Spreadsheet
+                    const originalChosenIdx = hasChosen
+                        ? ((Array.isArray(qObj.optionOriginalIndices) && typeof qObj.optionOriginalIndices[chosenShuffledIdx] === 'number')
+                            ? qObj.optionOriginalIndices[chosenShuffledIdx]
+                            : chosenShuffledIdx)
+                        : null;
+
+                    const chosenLetter = originalChosenIdx !== null
+                        ? (letters[originalChosenIdx] || String(originalChosenIdx + 1))
                         : '-';
-                    const expectedIdx = (typeof qObj.correctIndex === 'number')
-                        ? qObj.correctIndex
-                        : Math.max(0, (Number(qObj.answer) || 1) - 1);
-                    const isCorrect = (chosenIdx !== null && chosenIdx !== undefined && chosenIdx === expectedIdx);
+
+                    const expectedOriginalIdx = Math.max(0, (Number(origQ.answer) || 1) - 1);
+                    const isCorrect = (originalChosenIdx !== null && originalChosenIdx === expectedOriginalIdx);
                     if (isCorrect) correctCount++;
 
                     return {
-                        label: `${origIdx + 1}: ${chosenLabel}`,
+                        label: `${origIdx + 1}: ${chosenLetter}`,
                         isCorrect: isCorrect
                     };
                 });
