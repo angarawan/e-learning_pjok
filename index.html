@@ -2510,6 +2510,70 @@
                         qMediaBox.innerHTML = '';
                     }
                 }
+
+                const optContainer = document.getElementById('qOptionsContainer');
+                if (optContainer) {
+                    optContainer.innerHTML = '';
+                    const letters = ['A', 'B', 'C', 'D', 'E'];
+                    const selectedIdx = this.state.quizAnswers[idx];
+
+                    (q.options || []).forEach((optText, oIdx) => {
+                        const isSelected = selectedIdx === oIdx;
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = `w-full text-left p-4 rounded-2xl border transition-all flex items-start gap-3 cursor-pointer ${
+                            isSelected
+                                ? 'bg-brand-orange/20 border-brand-orange text-white font-semibold shadow-lg'
+                                : 'bg-slate-800/80 border-slate-700 hover:bg-slate-800 hover:border-slate-500 text-gray-200'
+                        }`;
+                        btn.onclick = () => {
+                            this.state.quizAnswers[idx] = oIdx;
+                            this.saveFormatifProgressBackup();
+                            this.renderFormatifNumberBoxes();
+                            this.renderQuizQuestion();
+                        };
+
+                        const badgeCls = isSelected
+                            ? 'bg-brand-orange text-white'
+                            : 'bg-slate-700 text-gray-200';
+
+                        btn.innerHTML = `
+                            <span class="w-8 h-8 rounded-xl ${badgeCls} font-bold text-xs md:text-sm flex items-center justify-center shrink-0 mt-0.5">${letters[oIdx] || (oIdx + 1)}</span>
+                            <div class="flex-1 min-w-0 text-xs md:text-base leading-relaxed space-y-2">${this.renderRichTextWithMedia(optText)}</div>
+                        `;
+                        optContainer.appendChild(btn);
+                    });
+                }
+
+                const btnPrev = document.getElementById('btnQuizPrev');
+                const btnNext = document.getElementById('btnQuizNext');
+                const btnSubmit = document.getElementById('btnQuizSubmit');
+                const isFirst = idx <= 0;
+                const isLast = idx >= questions.length - 1;
+
+                if (btnPrev) {
+                    btnPrev.disabled = isFirst;
+                    btnPrev.classList.toggle('opacity-40', isFirst);
+                }
+                if (btnNext) {
+                    btnNext.classList.toggle('hidden', isLast);
+                }
+                if (btnSubmit) {
+                    btnSubmit.classList.toggle('hidden', !isLast);
+                }
+            },
+
+            quizNav(delta) {
+                const d = this.state.dashboardData || {};
+                const questions = (this.state.activeFormatifQuestions && this.state.activeFormatifQuestions.length > 0)
+                    ? this.state.activeFormatifQuestions
+                    : (d.formatif || []);
+                const nextIdx = this.state.quizIndex + delta;
+                if (nextIdx >= 0 && nextIdx < questions.length) {
+                    this.state.quizIndex = nextIdx;
+                    this.renderFormatifNumberBoxes();
+                    this.renderQuizQuestion();
+                }
             },
 
             openFormatifFullscreen() {
