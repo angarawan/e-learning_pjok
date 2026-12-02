@@ -564,12 +564,12 @@
                         </ul>
                     </div>
 
-                    <div id="formatifPasswordBox" class="max-w-md mx-auto mb-6 bg-slate-900/90 border border-brand-orange/40 rounded-2xl p-4 text-left space-y-2">
-                        <label for="formatifStartPasswordInput" class="block text-xs font-bold text-brand-orange">
+                    <div id="formatifPasswordBox" class="max-w-md mx-auto mb-6 bg-slate-900/90 border border-brand-orange/40 rounded-2xl p-4 text-center space-y-2">
+                        <label for="formatifStartPasswordInput" class="block text-xs font-bold text-brand-orange text-center">
                             <i class="fa-solid fa-key mr-1.5"></i> Password Masuk Soal Asesmen:
                         </label>
-                        <input type="password" id="formatifStartPasswordInput" data-allow-paste="true" autocomplete="off" placeholder="Masukkan password dari guru..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-sm font-mono text-white tracking-widest focus:outline-none focus:border-brand-orange">
-                        <p id="formatifStartPasswordError" class="hidden text-xs text-red-400 font-semibold"></p>
+                        <input type="password" id="formatifStartPasswordInput" data-allow-paste="true" autocomplete="off" placeholder="Masukkan password dari guru..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-center text-sm font-mono text-white tracking-widest focus:outline-none focus:border-brand-orange">
+                        <p id="formatifStartPasswordError" class="hidden text-xs text-red-400 font-semibold text-center"></p>
                     </div>
 
                     <button type="button" id="btnStartFormatif" onclick="app.startFormatif()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-8 md:px-10 rounded-xl shadow-lg text-sm md:text-lg inline-flex items-center gap-3 cursor-pointer">
@@ -587,12 +587,12 @@
                         Silakan masukkan password di bawah ini untuk memulai asesmen formatif dalam mode layar terkunci.
                     </div>
 
-                    <div id="formatifExtPasswordBox" class="max-w-md mx-auto mb-5 bg-slate-900/90 border border-brand-orange/40 rounded-2xl p-4 text-left space-y-2">
-                        <label for="formatifExtPasswordInput" class="block text-xs font-bold text-brand-orange">
+                    <div id="formatifExtPasswordBox" class="max-w-md mx-auto mb-5 bg-slate-900/90 border border-brand-orange/40 rounded-2xl p-4 text-center space-y-2">
+                        <label for="formatifExtPasswordInput" class="block text-xs font-bold text-brand-orange text-center">
                             <i class="fa-solid fa-key mr-1.5"></i> Password Masuk Soal Asesmen:
                         </label>
-                        <input type="password" id="formatifExtPasswordInput" data-allow-paste="true" autocomplete="off" placeholder="Masukkan password dari guru..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-sm font-mono text-white tracking-widest focus:outline-none focus:border-brand-orange">
-                        <p id="formatifExtPasswordError" class="hidden text-xs text-red-400 font-semibold"></p>
+                        <input type="password" id="formatifExtPasswordInput" data-allow-paste="true" autocomplete="off" placeholder="Masukkan password dari guru..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-center text-sm font-mono text-white tracking-widest focus:outline-none focus:border-brand-orange">
+                        <p id="formatifExtPasswordError" class="hidden text-xs text-red-400 font-semibold text-center"></p>
                     </div>
 
                     <div class="bg-red-950/40 border border-red-500/40 rounded-2xl p-4 max-w-lg mx-auto mb-6 text-left text-xs text-red-200 space-y-1">
@@ -606,122 +606,115 @@
                 </div>
 
                 <!-- QUIZ PLAY AREA (TERKUNCI PENUH SAAT AKTIF) -->
-                <div id="formatifPlayArea" class="hidden glass-card p-6 md:p-8 rounded-3xl shadow-xl border-2 border-red-500/40">
-                    <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b border-white/10 pb-4">
-                        <div class="flex items-center gap-3">
-                            <span class="text-sm font-bold text-red-400">Soal <span id="qCurrentIdx">1</span> dari <span id="qTotal">0</span></span>
-                            <span id="formatifTimerBadge" class="hidden bg-slate-800 border border-amber-500/40 text-amber-300 px-3 py-1 rounded-lg text-xs font-mono font-bold">
-                                <i class="fa-solid fa-clock mr-1"></i> <span id="formatifTimerText">00:00</span>
-                            </span>
+                <div id="formatifPlayArea" class="hidden fixed inset-0 z-[125] w-screen h-screen overflow-y-auto bg-slate-950/98 backdrop-blur-md p-4 md:p-8 flex flex-col justify-between select-none">
+                    <div class="w-full max-w-4xl mx-auto glass-card p-5 md:p-8 rounded-3xl shadow-2xl border-2 border-red-500/50 my-auto">
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b border-white/10 pb-4">
+                            <div class="flex items-center gap-3">
+                                <span class="text-sm font-bold text-red-400">Soal <span id="qCurrentIdx">1</span> dari <span id="qTotal">0</span></span>
+                                <span id="formatifTimerBadge" class="hidden bg-slate-800 border border-amber-500/40 text-amber-300 px-3 py-1 rounded-lg text-xs font-mono font-bold">
+                                    <i class="fa-solid fa-clock mr-1"></i> <span id="formatifTimerText">00:00</span>
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="formatifViolationBadge" class="bg-slate-800 border border-slate-700 text-amber-300 px-3 py-1 rounded-lg text-xs font-bold">
+                                    Status Kunci: Aman
+                                </span>
+                                <button type="button" onclick="app.requestExamFullscreen()" title="Aktifkan Layar Penuh" class="text-xs bg-red-950/60 hover:bg-red-900/60 border border-red-500/40 px-3 py-1 rounded-lg text-red-300 font-semibold cursor-pointer">
+                                    <i class="fa-solid fa-expand mr-1"></i> Layar Terkunci
+                                </button>
+                                <button type="button" onclick="app.promptExitFormatif()" title="Keluar Paksa (Khusus Guru)" class="text-xs bg-red-600 hover:bg-red-700 px-3 py-1 rounded-lg text-white font-bold cursor-pointer">
+                                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar
+                                </button>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span id="formatifViolationBadge" class="bg-slate-800 border border-slate-700 text-amber-300 px-3 py-1 rounded-lg text-xs font-bold">
-                                Status Kunci: Aman
-                            </span>
-                            <span class="text-xs bg-red-950/60 border border-red-500/40 px-3 py-1 rounded-lg text-red-300 font-semibold">
-                                <i class="fa-solid fa-lock mr-1"></i> Layar Terkunci
-                            </span>
-                        </div>
-                    </div>
 
-                    <!-- KOTAK NAVIGASI NOMOR SOAL MEMANJANG KE SAMPING (HIJAU JIKA SUDAH DIJAWAB) -->
-                    <div class="mb-5 bg-slate-900/80 border border-slate-700/80 rounded-2xl p-3">
-                        <div class="flex items-center justify-between text-[11px] text-gray-400 mb-2">
-                            <span class="font-semibold"><i class="fa-solid fa-grip text-brand-orange mr-1"></i> Navigasi Nomor Soal:</span>
-                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Sudah dijawab</span>
+                        <!-- KOTAK NAVIGASI NOMOR SOAL MEMANJANG KE SAMPING (HIJAU JIKA SUDAH DIJAWAB) -->
+                        <div class="mb-5 bg-slate-900/80 border border-slate-700/80 rounded-2xl p-3">
+                            <div class="flex items-center justify-between text-[11px] text-gray-400 mb-2">
+                                <span class="font-semibold"><i class="fa-solid fa-grip text-brand-orange mr-1"></i> Navigasi Nomor Soal:</span>
+                                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Sudah dijawab</span>
+                            </div>
+                            <div id="formatifNumberBoxes" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
                         </div>
-                        <div id="formatifNumberBoxes" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
-                    </div>
 
-                    <div id="qText" class="text-base md:text-xl font-semibold text-white mb-6 sheet-text text-justify-custom leading-relaxed"></div>
-                    <div id="qMediaContainer" class="hidden mb-6"></div>
-                    <div id="qOptionsContainer" class="space-y-3 mb-8"></div>
-                    <div class="flex justify-between items-center pt-4 border-t border-white/10">
-                        <button type="button" id="btnQuizPrev" onclick="app.quizNav(-1)" class="bg-slate-800 hover:bg-slate-700 text-white px-5 py-3 rounded-xl font-bold text-xs md:text-sm cursor-pointer"><i class="fa-solid fa-arrow-left mr-2"></i> Sebelumnya</button>
-                        <button type="button" id="btnQuizNext" onclick="app.quizNav(1)" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-bold text-xs md:text-sm cursor-pointer">Selanjutnya <i class="fa-solid fa-arrow-right ml-2"></i></button>
-                        <button type="button" id="btnQuizSubmit" onclick="app.submitFormatif()" class="hidden bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-bold text-xs md:text-sm cursor-pointer"><i class="fa-solid fa-check-double mr-2"></i> Selesai &amp; Kirim</button>
+                        <div id="qText" class="text-base md:text-xl font-semibold text-white mb-6 sheet-text text-justify-custom leading-relaxed"></div>
+                        <div id="qMediaContainer" class="hidden mb-6"></div>
+                        <div id="qOptionsContainer" class="space-y-3 mb-8"></div>
+                        <div class="flex justify-between items-center pt-4 border-t border-white/10">
+                            <button type="button" id="btnQuizPrev" onclick="app.quizNav(-1)" class="bg-slate-800 hover:bg-slate-700 text-white px-5 py-3 rounded-xl font-bold text-xs md:text-sm cursor-pointer"><i class="fa-solid fa-arrow-left mr-2"></i> Sebelumnya</button>
+                            <button type="button" id="btnQuizNext" onclick="app.quizNav(1)" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-bold text-xs md:text-sm cursor-pointer">Selanjutnya <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                            <button type="button" id="btnQuizSubmit" onclick="app.submitFormatif()" class="hidden bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-bold text-xs md:text-sm cursor-pointer"><i class="fa-solid fa-check-double mr-2"></i> Selesai &amp; Kirim</button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- QUIZ RESULT AREA -->
-                <div id="formatifResultArea" class="hidden glass-card p-8 md:p-10 rounded-3xl shadow-xl text-center">
-                    <div class="w-20 h-20 bg-green-500/20 text-green-400 rounded-full flex items-center justify-center text-4xl mx-auto mb-4"><i class="fa-solid fa-award"></i></div>
-                    <h3 class="text-2xl md:text-3xl font-bold text-white mb-2">Asesmen Formatif Selesai!</h3>
-                    <p id="formatifResultSubtext" class="text-gray-400 text-sm mb-4">Nilai akhir Anda telah otomatis tercatat di Spreadsheet:</p>
-                    <div id="formatifScoreVal" class="text-5xl md:text-6xl font-black text-brand-orange my-4">0</div>
-                    <div id="formatifStatsContainer" class="hidden max-w-md mx-auto grid grid-cols-3 gap-3 my-5">
+                <!-- FORMATIF RESULT AREA -->
+                <div id="formatifResultArea" class="hidden glass-card p-8 md:p-10 rounded-3xl shadow-xl text-center space-y-5">
+                    <div class="w-20 h-20 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center text-4xl mx-auto">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <h3 class="text-2xl md:text-3xl font-bold text-white">Asesmen Formatif Selesai!</h3>
+                    <p id="formatifResultSubtext" class="text-gray-300 text-xs md:text-sm max-w-md mx-auto">Nilai akhir Anda telah otomatis tercatat di Spreadsheet:</p>
+                    <div id="formatifScoreVal" class="text-5xl md:text-6xl font-black text-brand-orange">0</div>
+
+                    <div id="formatifStatsContainer" class="hidden grid grid-cols-3 gap-3 max-w-md mx-auto pt-2">
                         <div class="bg-emerald-950/50 border border-emerald-500/40 rounded-2xl p-3">
                             <p class="text-[11px] text-emerald-300 font-semibold">Benar</p>
-                            <p id="formatifCorrectVal" class="text-xl md:text-2xl font-extrabold text-emerald-400 mt-0.5">0</p>
+                            <p id="formatifCorrectVal" class="text-xl md:text-2xl font-black text-emerald-400">0</p>
                         </div>
                         <div class="bg-rose-950/50 border border-rose-500/40 rounded-2xl p-3">
                             <p class="text-[11px] text-rose-300 font-semibold">Salah</p>
-                            <p id="formatifWrongVal" class="text-xl md:text-2xl font-extrabold text-rose-400 mt-0.5">0</p>
+                            <p id="formatifWrongVal" class="text-xl md:text-2xl font-black text-rose-400">0</p>
                         </div>
-                        <div class="bg-orange-950/50 border border-brand-orange/40 rounded-2xl p-3">
+                        <div class="bg-orange-950/50 border border-orange-500/40 rounded-2xl p-3">
                             <p class="text-[11px] text-orange-300 font-semibold">Nilai</p>
-                            <p id="formatifSummaryScoreVal" class="text-xl md:text-2xl font-extrabold text-brand-orange mt-0.5">0</p>
+                            <p id="formatifSummaryScoreVal" class="text-xl md:text-2xl font-black text-brand-orange">0</p>
                         </div>
                     </div>
-                    <div id="formatifPositiveFeedbackBox" class="hidden max-w-xl mx-auto my-5 text-left bg-slate-900/90 border border-emerald-500/40 rounded-2xl p-4 md:p-5 shadow-lg space-y-2">
-                        <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
-                            <span class="text-emerald-400 font-bold text-xs md:text-sm flex items-center gap-2">
-                                <i class="fa-solid fa-star text-amber-400"></i> Umpan Balik Positif
-                            </span>
-                            <span id="formatifFeedbackBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Apresiasi</span>
+
+                    <div id="formatifPositiveFeedbackBox" class="hidden max-w-lg mx-auto bg-slate-900/90 border border-emerald-500/40 rounded-2xl p-4 md:p-5 text-left space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5"><i class="fa-solid fa-star"></i> Umpan Balik Pembelajaran</span>
+                            <span id="formatifFeedbackBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Sangat Baik</span>
                         </div>
-                        <p id="formatifPositiveFeedbackText" class="text-xs md:text-sm text-gray-100 leading-relaxed text-justify-custom"></p>
+                        <p id="formatifPositiveFeedbackText" class="text-xs md:text-sm text-gray-200 leading-relaxed text-justify-custom"></p>
                     </div>
-                    <button type="button" onclick="app.navigateTo('dashboard')" class="mt-4 bg-slate-700 hover:bg-slate-600 px-6 py-3 rounded-xl text-white font-semibold cursor-pointer"><i class="fa-solid fa-house mr-2"></i> Kembali ke Dashboard</button>
+
+                    <div class="pt-3">
+                        <button type="button" onclick="app.navigateTo('dashboard')" class="bg-slate-700 hover:bg-slate-600 px-6 py-3 rounded-xl text-white font-semibold text-xs md:text-sm cursor-pointer">
+                            <i class="fa-solid fa-house mr-2"></i> Kembali ke Dashboard
+                        </button>
+                    </div>
                 </div>
             </div>
 
             <!-- REFLEKSI & UMPAN BALIK CONTENT -->
             <div id="content-refleksi" class="content-section hidden w-full max-w-4xl mx-auto">
                 <div class="glass-card p-6 md:p-8 rounded-3xl shadow-xl">
-                    <div class="text-center mb-6">
-                        <div class="w-16 h-16 bg-teal-500/20 text-teal-400 rounded-full flex items-center justify-center text-3xl mx-auto mb-3"><i class="fa-solid fa-comment-dots"></i></div>
-                        <h2 class="text-2xl md:text-3xl font-bold text-white mb-1">Refleksi & Umpan Balik</h2>
-                        <p class="text-gray-400 text-xs md:text-sm">Tuliskan pengalaman, pemahaman, dan umpan balik pembelajaran yang kamu peroleh hari ini dengan bahasamu sendiri.</p>
+                    <div class="flex items-center gap-4 mb-6 border-b border-white/10 pb-5">
+                        <div class="w-14 h-14 bg-teal-500/20 text-teal-400 rounded-2xl flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-solid fa-comment-dots"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl md:text-3xl font-bold text-white">Refleksi &amp; Umpan Balik</h2>
+                            <p class="text-gray-400 text-xs md:text-sm">Ceritakan pengalaman belajarmu hari ini agar pembelajaran berikutnya semakin baik.</p>
+                        </div>
                     </div>
-                    <form id="refleksiForm" onsubmit="app.submitRefleksi(event)" class="space-y-6">
-                        <div id="refleksiQuestionsContainer" class="space-y-6"></div>
-                        <button type="submit" id="btnSubmitRefleksi" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-4 rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer">
-                            <i class="fa-solid fa-paper-plane"></i> KIRIM REFLEKSI & UMPAN BALIK
+
+                    <form id="refleksiForm" onsubmit="app.submitRefleksi(event)" class="space-y-5">
+                        <div id="refleksiQuestionsContainer" class="space-y-4"></div>
+                        <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-4 rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs md:text-base cursor-pointer">
+                            <i class="fa-solid fa-paper-plane"></i> KIRIM REFLEKSI
                         </button>
                     </form>
-                    <div id="refleksiDoneState" class="hidden text-center py-8">
-                        <i class="fa-solid fa-heart-circle-check text-6xl text-teal-400 mb-4"></i>
-                        <h3 class="text-2xl font-bold text-white mb-2">Refleksi & Umpan Balik Terkirim!</h3>
-                        <p class="text-gray-300 text-sm mb-6">Terima kasih telah berbagi pengalaman dan umpan balik belajarmu hari ini.</p>
-                        <button type="button" onclick="app.navigateTo('dashboard')" class="bg-slate-700 hover:bg-slate-600 px-6 py-3 rounded-xl text-white font-semibold cursor-pointer"><i class="fa-solid fa-house mr-2"></i> Kembali ke Dashboard</button>
-                    </div>
-                </div>
-            </div>
 
-            <!-- PROFIL SAYA CONTENT -->
-            <div id="content-profil" class="content-section hidden w-full max-w-3xl mx-auto">
-                <div class="glass-card p-6 md:p-8 rounded-3xl shadow-xl text-center">
-                    <div id="profilInisial" class="w-20 h-20 rounded-full bg-brand-orange text-white text-3xl font-black flex items-center justify-center mx-auto mb-4 shadow-lg">M</div>
-                    <h2 id="profName" class="text-2xl font-bold text-white mb-1">Nama Murid</h2>
-                    <p id="profClass" class="text-brand-orange font-semibold text-sm mb-6">Kelas</p>
-                    <div class="grid grid-cols-2 gap-4 text-left">
-                        <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700">
-                            <p class="text-xs text-gray-400">Status Materi</p>
-                            <p id="profStatMateri" class="text-base font-bold text-white mt-1">Belum Selesai</p>
-                        </div>
-                        <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700">
-                            <p class="text-xs text-gray-400">Status Tugas</p>
-                            <p id="profStatTugas" class="text-base font-bold text-white mt-1">Belum Dikirim</p>
-                        </div>
-                        <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700">
-                            <p class="text-xs text-gray-400">Nilai Formatif</p>
-                            <p id="profStatNilai" class="text-base font-bold text-brand-orange mt-1">-</p>
-                        </div>
-                        <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700">
-                            <p class="text-xs text-gray-400">Status Refleksi</p>
-                            <p id="profStatRefleksi" class="text-base font-bold text-white mt-1">Belum Diisi</p>
-                        </div>
+                    <div id="refleksiDoneState" class="hidden text-center py-8 space-y-4">
+                        <i class="fa-solid fa-circle-check text-6xl text-teal-400"></i>
+                        <h3 class="text-2xl font-bold text-white">Refleksi Berhasil Terkirim!</h3>
+                        <p class="text-gray-300 text-xs md:text-sm">Terima kasih telah mengisi refleksi pembelajaran hari ini.</p>
+                        <button type="button" onclick="app.navigateTo('dashboard')" class="bg-slate-700 hover:bg-slate-600 px-6 py-3 rounded-xl text-white font-semibold text-xs md:text-sm cursor-pointer">
+                            <i class="fa-solid fa-house mr-2"></i> Kembali ke Dashboard
+                        </button>
                     </div>
                 </div>
             </div>
@@ -976,6 +969,40 @@
                                 <i class="fa-solid fa-file-pdf"></i> UNDUH KESEPAKATAN KELAS (PDF)
                             </button>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROFIL SAYA CONTENT -->
+            <div id="content-profil" class="content-section hidden w-full max-w-3xl mx-auto">
+                <div class="glass-card p-6 md:p-8 rounded-3xl shadow-xl text-center space-y-6">
+                    <div id="profilInisial" class="w-24 h-24 rounded-full bg-brand-orange text-white text-4xl font-black flex items-center justify-center mx-auto shadow-lg border-4 border-orange-300/30">M</div>
+                    <div>
+                        <h2 id="profName" class="text-2xl md:text-3xl font-bold text-white">Nama Murid</h2>
+                        <p id="profClass" class="text-brand-orange font-semibold text-sm md:text-base mt-1">Kelas</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 text-left max-w-lg mx-auto">
+                        <div class="bg-slate-900/90 border border-slate-700 p-4 rounded-2xl">
+                            <p class="text-xs text-gray-400">Status Materi</p>
+                            <p id="profStatMateri" class="text-sm md:text-base font-bold text-white mt-1">Belum Selesai</p>
+                        </div>
+                        <div class="bg-slate-900/90 border border-slate-700 p-4 rounded-2xl">
+                            <p class="text-xs text-gray-400">Status Tugas</p>
+                            <p id="profStatTugas" class="text-sm md:text-base font-bold text-white mt-1">Belum Dikirim</p>
+                        </div>
+                        <div class="bg-slate-900/90 border border-slate-700 p-4 rounded-2xl">
+                            <p class="text-xs text-gray-400">Nilai Formatif</p>
+                            <p id="profStatNilai" class="text-sm md:text-base font-bold text-brand-orange mt-1">-</p>
+                        </div>
+                        <div class="bg-slate-900/90 border border-slate-700 p-4 rounded-2xl">
+                            <p class="text-xs text-gray-400">Status Refleksi</p>
+                            <p id="profStatRefleksi" class="text-sm md:text-base font-bold text-white mt-1">Belum Diisi</p>
+                        </div>
+                    </div>
+                    <div class="pt-2">
+                        <button type="button" onclick="app.logout()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-xl text-xs md:text-sm inline-flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-sign-out-alt"></i> Ganti Identitas / Keluar Sesi
+                        </button>
                     </div>
                 </div>
             </div>
@@ -2194,10 +2221,11 @@
             requestExamFullscreen() {
                 try {
                     const el = document.documentElement;
-                    if (!document.fullscreenElement) {
+                    const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+                    if (!fsEl) {
                         const reqFs = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
                         if (reqFs) {
-                            const p = reqFs.call(el);
+                            const p = reqFs.call(el, { navigationUI: 'hide' });
                             if (p && typeof p.catch === 'function') p.catch(() => {});
                         }
                     }
