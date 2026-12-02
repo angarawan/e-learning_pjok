@@ -121,6 +121,35 @@
         </div>
     </div>
 
+    <!-- EXAM LOCK OVERLAY (TERKUNCI OTOMATIS SAAT HP MATI / KELUAR LAYAR, JAWABAN TETAP UTUH) -->
+    <div id="examLockModal" class="fixed inset-0 z-[170] hidden items-center justify-center bg-slate-950/95 backdrop-blur-md p-4 select-none">
+        <div class="glass-card p-6 md:p-8 rounded-3xl max-w-md w-full text-center shadow-2xl border-2 border-red-500/60 space-y-4">
+            <div class="w-16 h-16 rounded-full bg-red-600/20 text-red-400 border border-red-500/50 flex items-center justify-center text-3xl mx-auto animate-pulse">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <div>
+                <span class="bg-red-500/20 text-red-300 border border-red-500/40 text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">Asesmen Terkunci Otomatis</span>
+                <h3 class="text-xl md:text-2xl font-extrabold text-white mt-2">Layar Ujian Terkunci!</h3>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-3.5 text-left text-xs space-y-1.5">
+                <p class="text-amber-300 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Penyebab Terkunci:</p>
+                <p id="examLockReasonText" class="text-gray-200 leading-relaxed">Terdeteksi layar HP mati, berpindah tab, atau keluar dari layar penuh.</p>
+                <p class="text-emerald-300 font-semibold pt-1"><i class="fa-solid fa-shield-check mr-1"></i> Status Jawaban Anda:</p>
+                <p id="examLockSavedStatusText" class="text-gray-300">Semua jawaban yang sudah dipilih tetap tersimpan aman dan tidak dikirim otomatis.</p>
+            </div>
+            <form onsubmit="app.submitExamUnlock(event)" class="space-y-3 text-left">
+                <label for="examUnlockInput" class="block text-xs font-bold text-brand-orange">
+                    <i class="fa-solid fa-key mr-1"></i> Masukkan Kunci Pembuka (Dari Guru / Spreadsheet):
+                </label>
+                <input type="password" id="examUnlockInput" data-allow-paste="true" autocomplete="off" required placeholder="Ketik password pembuka kunci..." class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-3 text-center text-white font-mono tracking-widest focus:outline-none focus:border-brand-orange">
+                <p id="examUnlockError" class="hidden text-xs text-red-400 font-semibold text-center"></p>
+                <button type="submit" class="w-full bg-brand-orange hover:bg-brand-orangeHover text-white font-bold py-3.5 rounded-xl text-xs md:text-sm shadow-lg transition-all cursor-pointer">
+                    <i class="fa-solid fa-unlock mr-1.5"></i> BUKA KUNCI & LANJUTKAN MENJAWAB
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- LOADING SCREEN -->
     <div id="loadingScreen" class="fixed inset-0 z-[160] hidden items-center justify-center bg-brand-navy/90 backdrop-blur-md">
         <div class="flex flex-col items-center">
@@ -521,8 +550,8 @@
                         <ul class="list-disc pl-5 space-y-1">
                             <li id="formatifIntroDurationInfo" class="hidden text-amber-300 font-semibold"></li>
                             <li>Layar otomatis terkunci penuh (<em>Fullscreen</em>) saat asesmen dimulai.</li>
-                            <li>Dilarang keluar layar penuh, berpindah tab, atau membuka aplikasi lain.</li>
-                            <li>Tersedia <strong>2x kesempatan mengulang</strong> jika keluar karena gangguan (seperti telepon masuk). Pada keluar ke-3, nilai otomatis terkirim &amp; tersimpan.</li>
+                            <li>Apabila layar HP mati, keluar layar penuh, atau berpindah aplikasi, <strong>asesmen otomatis terkunci</strong> (jawaban tetap aman seperti semula &amp; tidak langsung dikirim).</li>
+                            <li>Layar hanya dapat dibuka kembali menggunakan <strong>Kunci Pembuka dari Guru</strong> sesuai data di Spreadsheet.</li>
                         </ul>
                     </div>
 
@@ -559,7 +588,7 @@
 
                     <div class="bg-red-950/40 border border-red-500/40 rounded-2xl p-4 max-w-lg mx-auto mb-6 text-left text-xs text-red-200 space-y-1">
                         <p class="font-bold text-red-300"><i class="fa-solid fa-lock mr-1"></i> Perhatian Pengawasan Ujian:</p>
-                        <p>Saat tombol ditekan, layar otomatis terkunci penuh, kode ujian otomatis dimasukkan, dan tersedia 2x kesempatan mengulang jika keluar karena gangguan telepon masuk sebelum nilai otomatis tersimpan.</p>
+                        <p>Saat tombol ditekan, layar otomatis terkunci penuh. Jika HP mati layar atau keluar dari aplikasi, ujian otomatis terkunci dengan jawaban tetap tersimpan dan hanya dapat dibuka dengan Kunci Pembuka dari guru.</p>
                     </div>
 
                     <button type="button" onclick="app.openFormatifFullscreen()" class="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-8 rounded-xl shadow-lg text-sm md:text-base inline-flex items-center justify-center gap-2 transition-all cursor-pointer">
@@ -578,7 +607,7 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <span id="formatifViolationBadge" class="bg-slate-800 border border-slate-700 text-amber-300 px-3 py-1 rounded-lg text-xs font-bold">
-                                Kesempatan Mengulang: 2x
+                                Status Kunci: Aman
                             </span>
                             <span class="text-xs bg-red-950/60 border border-red-500/40 px-3 py-1 rounded-lg text-red-300 font-semibold">
                                 <i class="fa-solid fa-lock mr-1"></i> Layar Terkunci
@@ -945,7 +974,7 @@
     </div>
 
     <script>
-        const GAS_URL = "https://script.google.com/macros/s/AKfycbzcOfDpQTqfNFCe8Iq0efOUeibC4t9H_acdHNo4iG5qyFUJKrXY3k4iBdJKxLrWw7nH/exec";
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbybdYeHkMfz2wGuAEvJI9OOBgiJmUS6N57Jj_-0Q74G9ylzLLuQO18y4CSI2NFCZGFI/exec";
         const STORAGE_KEY = "pjok_digital_session_v1";
         window.app = window.app || {};
 
@@ -1110,7 +1139,7 @@
                 quizActive: false,
                 externalFormatifActive: false,
                 examViolations: 0,
-                maxExamRetries: 2,
+                examLocked: false,
                 examRetryPaused: false,
                 examSubmitting: false,
                 examTimerId: null,
@@ -1978,18 +2007,38 @@
                 return Boolean(this.state.quizActive || this.state.externalFormatifActive);
             },
 
+            saveFormatifProgressBackup() {
+                try {
+                    if (!this.isExamLockActive()) return;
+                    const backup = {
+                        studentName: this.state.studentName,
+                        className: this.state.className,
+                        materialId: this.state.materialId,
+                        quizActive: this.state.quizActive,
+                        externalFormatifActive: this.state.externalFormatifActive,
+                        quizIndex: this.state.quizIndex,
+                        quizAnswers: this.state.quizAnswers,
+                        activeFormatifQuestions: this.state.activeFormatifQuestions,
+                        examViolations: this.state.examViolations,
+                        examRemainingSec: this.state.examRemainingSec,
+                        examLocked: this.state.examLocked
+                    };
+                    localStorage.setItem(STORAGE_KEY + '_exam_backup', JSON.stringify(backup));
+                } catch (e) {}
+            },
+
+            clearFormatifProgressBackup() {
+                try {
+                    localStorage.removeItem(STORAGE_KEY + '_exam_backup');
+                } catch (e) {}
+            },
+
             resumeFormatifAfterRetry() {
-                const d = this.state.dashboardData || {};
+                this.state.examRetryPaused = false;
+                this.state.examLocked = false;
                 if (this.state.quizActive) {
-                    const shuffled = this.buildShuffledFormatifQuestions(d.formatif || []);
-                    this.state.activeFormatifQuestions = shuffled;
-                    this.state.quizIndex = 0;
-                    this.state.quizAnswers = new Array(shuffled.length).fill(null);
-                    this.state.examRetryPaused = false;
                     this.renderFormatifNumberBoxes();
                     this.renderQuizQuestion();
-                } else if (this.state.externalFormatifActive) {
-                    this.state.examRetryPaused = false;
                 }
             },
 
@@ -2231,13 +2280,15 @@
                 this.state.quizIndex = 0;
                 this.state.quizAnswers = new Array(shuffledQuestions.length).fill(null);
                 this.state.examViolations = 0;
+                this.state.examLocked = false;
                 this.state.examRetryPaused = false;
                 this.state.examSubmitting = false;
 
-                document.getElementById('formatifViolationBadge').innerText = `Kesempatan Mengulang: ${this.state.maxExamRetries}x`;
+                document.getElementById('formatifViolationBadge').innerText = 'Status Kunci: Aman';
                 document.getElementById('formatifIntro').classList.add('hidden');
                 document.getElementById('formatifPlayArea').classList.remove('hidden');
 
+                this.saveFormatifProgressBackup();
                 this.requestExamFullscreen();
                 this.startFormatifTimer(parseInt(d.formatifDuration, 10) || 0);
                 this.renderFormatifNumberBoxes();
@@ -2342,6 +2393,7 @@
                     btn.type = 'button';
                     btn.onclick = () => {
                         this.state.quizAnswers[idx] = oIdx;
+                        this.saveFormatifProgressBackup();
                         this.renderFormatifNumberBoxes();
                         this.renderQuizQuestion();
                     };
@@ -2410,11 +2462,26 @@
 
                 this.state.externalFormatifActive = true;
                 this.state.examViolations = 0;
+                this.state.examLocked = false;
                 this.state.examRetryPaused = false;
                 this.state.examSubmitting = false;
 
-                document.getElementById('formatifOverlayViolationBadge').innerText = `Kesempatan Mengulang: ${this.state.maxExamRetries}x`;
+                document.getElementById('formatifOverlayViolationBadge').innerText = 'Status Kunci: Aman';
                 document.getElementById('formatifFullscreenIframe').src = url;
+                const overlay = document.getElementById('formatifFullscreenOverlay');
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+                this.saveFormatifProgressBackup();
+                this.requestExamFullscreen();
+            },
+
+            async finishExternalFormatif(forcedByLock = false, noteText = 'Selesai Aplikasi Formatif') {
+                if (this.state.examSubmitting) return;
+                this.state.examSubmitting = true;
+                this.state.externalFormatifActive = false;
+                this.state.examLocked = false;
+                this.clearFormatifProgressBackup();
+
                 const overlay = document.getElementById('formatifFullscreenOverlay');
                 overlay.classList.remove('hidden');
                 overlay.classList.add('flex');
@@ -2466,37 +2533,85 @@
             },
 
             handleExamViolation(reason) {
-                if (!this.isExamLockActive() || this.state.examSubmitting || this.state.examRetryPaused) return;
+                if (!this.isExamLockActive() || this.state.examSubmitting || this.state.examLocked) return;
                 this.state.examViolations++;
+                this.state.examLocked = true;
+                this.state.examRetryPaused = true;
                 const vCount = this.state.examViolations;
-                const maxRetries = this.state.maxExamRetries || 2;
-                const remainingRetries = Math.max(0, maxRetries - vCount);
 
                 const b1 = document.getElementById('formatifViolationBadge');
                 const b2 = document.getElementById('formatifOverlayViolationBadge');
-                if (b1) b1.innerText = `Kesempatan Mengulang: ${remainingRetries}x`;
-                if (b2) b2.innerText = `Kesempatan Mengulang: ${remainingRetries}x`;
+                if (b1) b1.innerText = `Terkunci (${vCount}x Keluar)`;
+                if (b2) b2.innerText = `Terkunci (${vCount}x Keluar)`;
 
-                if (vCount > maxRetries) {
-                    if (this.state.quizActive) {
-                        this.submitFormatif(true, `Keluar Aplikasi Melebihi 2x Kesempatan Mengulang (${reason})`);
-                    } else if (this.state.externalFormatifActive) {
-                        this.finishExternalFormatif(true, `Keluar Aplikasi Melebihi 2x Kesempatan Mengulang (${reason})`);
-                    }
-                } else {
-                    this.state.examRetryPaused = true;
-                    showModal(
-                        `Kesempatan Mengulang (${vCount}/${maxRetries})`,
-                        `Terdeteksi keluar dari aplikasi (${reason}). Karena ada gangguan (seperti telepon masuk), Anda masih memiliki ${remainingRetries}x kesempatan mengulang. Klik "Tutup" untuk mengulang kembali asesmen dari awal. Pada keluar ke-${maxRetries + 1}, nilai akan otomatis tersimpan!`,
-                        '<i class="fa-solid fa-rotate-left text-amber-400"></i>'
-                    );
+                const answeredCount = Array.isArray(this.state.quizAnswers)
+                    ? this.state.quizAnswers.filter(a => a !== null && a !== undefined).length
+                    : 0;
+                const totalQ = Array.isArray(this.state.activeFormatifQuestions) ? this.state.activeFormatifQuestions.length : 0;
+
+                const reasonEl = document.getElementById('examLockReasonText');
+                const statusEl = document.getElementById('examLockSavedStatusText');
+                if (reasonEl) reasonEl.innerText = `${reason} (Tercatat keluar layar ke-${vCount}).`;
+                if (statusEl) {
+                    statusEl.innerText = this.state.quizActive
+                        ? `Semua ${answeredCount} dari ${totalQ} jawaban Anda tetap tersimpan utuh seperti semula dan tidak dikirim otomatis.`
+                        : 'Sesi asesmen Anda ditahan sementara dan tidak dikirim otomatis.';
                 }
+
+                const inputEl = document.getElementById('examUnlockInput');
+                const errEl = document.getElementById('examUnlockError');
+                if (inputEl) inputEl.value = '';
+                if (errEl) errEl.classList.add('hidden');
+
+                this.saveFormatifProgressBackup();
+
+                const lockModal = document.getElementById('examLockModal');
+                if (lockModal) {
+                    lockModal.classList.remove('hidden');
+                    lockModal.classList.add('flex');
+                    setTimeout(() => { if (inputEl) inputEl.focus(); }, 60);
+                }
+            },
+
+            submitExamUnlock(e) {
+                e.preventDefault();
+                const d = this.state.dashboardData || {};
+                const expectedUnlockPwd = (d.formatifUnlockPassword || d.formatifExitPassword || 'BUKA2026').trim();
+                const inputEl = document.getElementById('examUnlockInput');
+                const errEl = document.getElementById('examUnlockError');
+                const typedPwd = inputEl ? inputEl.value.trim() : '';
+
+                if (typedPwd !== expectedUnlockPwd) {
+                    if (errEl) {
+                        errEl.innerText = 'Kunci pembuka salah! Minta guru/pengawas memasukkan password pembuka dari Spreadsheet.';
+                        errEl.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                if (errEl) errEl.classList.add('hidden');
+                const lockModal = document.getElementById('examLockModal');
+                if (lockModal) {
+                    lockModal.classList.add('hidden');
+                    lockModal.classList.remove('flex');
+                }
+
+                const b1 = document.getElementById('formatifViolationBadge');
+                const b2 = document.getElementById('formatifOverlayViolationBadge');
+                if (b1) b1.innerText = `Dibuka Kembali (${this.state.examViolations}x Keluar)`;
+                if (b2) b2.innerText = `Dibuka Kembali (${this.state.examViolations}x Keluar)`;
+
+                this.resumeFormatifAfterRetry();
+                this.saveFormatifProgressBackup();
+                this.requestExamFullscreen();
             },
 
             async submitFormatif(forcedAutoSubmit = false, submitReason = 'Selesai Normal') {
                 if (this.state.examSubmitting) return;
                 this.state.examSubmitting = true;
                 this.state.quizActive = false;
+                this.state.examLocked = false;
+                this.clearFormatifProgressBackup();
 
                 if (this.state.examTimerId) {
                     clearInterval(this.state.examTimerId);
@@ -2528,7 +2643,7 @@
                 const score = Number.isInteger(rawScore) ? rawScore : Number(rawScore.toFixed(2));
                 const wrongCount = Math.max(0, questions.length - correctCount);
                 const positiveFb = this.getRandomPositiveFormatifFeedback(score);
-                const noteText = `${submitReason} | Keluar/Ulang: ${this.state.examViolations}/${this.state.maxExamRetries || 2}`;
+                const noteText = `${submitReason} | Tercatat Keluar Layar: ${this.state.examViolations}x`;
 
                 showLoading(true);
                 try {
@@ -2639,9 +2754,16 @@
 
                     this.state.quizActive = false;
                     this.state.externalFormatifActive = false;
+                    this.state.examLocked = false;
+                    this.clearFormatifProgressBackup();
                     if (this.state.examTimerId) {
                         clearInterval(this.state.examTimerId);
                         this.state.examTimerId = null;
+                    }
+                    const lockModal = document.getElementById('examLockModal');
+                    if (lockModal) {
+                        lockModal.classList.add('hidden');
+                        lockModal.classList.remove('flex');
                     }
                     const overlay = document.getElementById('formatifFullscreenOverlay');
                     overlay.classList.add('hidden');
