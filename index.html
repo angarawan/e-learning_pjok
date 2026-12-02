@@ -2811,6 +2811,15 @@
                     clearInterval(this.state.examTimerId);
                     this.state.examTimerId = null;
                 }
+
+                const d = this.state.dashboardData || {};
+                const origQuestions = Array.isArray(d.formatif) ? d.formatif : [];
+                const activeQuestions = (Array.isArray(this.state.activeFormatifQuestions) && this.state.activeFormatifQuestions.length > 0)
+                    ? this.state.activeFormatifQuestions
+                    : origQuestions;
+                const letters = ['A', 'B', 'C', 'D', 'E'];
+                let correctCount = 0;
+
                 // Petakan jawaban sesuai urutan asli soal di Spreadsheet beserta huruf asli (A/B/C/D/E) & status Benar/Salah
                 const orderedResults = origQuestions.map((origQ, origIdx) => {
                     const activeIdx = activeQuestions.findIndex(aq =>
@@ -2894,6 +2903,7 @@
                     document.getElementById('formatifResultSubtext').innerText = forcedAutoSubmit
                         ? `Asesmen otomatis tersimpan (${submitReason}). Nilai akhir Anda otomatis tercatat di Spreadsheet:`
                         : 'Nilai akhir Anda telah otomatis tercatat di Spreadsheet:';
+                    this.exitExamFullscreen();
                 } catch (err) {
                     showModal('Gagal Menyimpan Nilai', err.message, '<i class="fa-solid fa-circle-xmark text-red-500"></i>');
                 } finally {
@@ -2937,16 +2947,7 @@
                 setTimeout(() => input.focus(), 50);
             },
 
-            closeCodePrompt() {
-                const modal = document.getElementById('codePromptModal');
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-                if (this.isExamLockActive()) {
-                    this.requestExamFullscreen();
-                }
-            },
-
-            submitCodePrompt(e) {
+            async submitCodePrompt(e) {
                 e.preventDefault();
                 const d = this.state.dashboardData || {};
                 const input = document.getElementById('codePromptInput');
@@ -2960,6 +2961,9 @@
                         err.classList.remove('hidden');
                         return;
                     }
+
+                    const wasQuizActive = Boolean(this.state.quizActive);
+                    const wasExtActive = Boolean(this.state.externalFormatifActive);
 
                     this.state.quizActive = false;
                     this.state.externalFormatifActive = false;
@@ -2980,6 +2984,13 @@
                     document.getElementById('formatifFullscreenIframe').src = '';
                     this.exitExamFullscreen();
                     this.closeCodePrompt();
+
+                    if (wasQuizActive) {
+                        await this.submitFormatif(true, 'Keluar dengan Password Guru');
+                    } else if (wasExtActive) {
+                        await this.finishExternalFormatif(true, 'Keluar dengan Password Guru');
+                    }
+
                     this.navigateTo('dashboard');
                 }
             },
