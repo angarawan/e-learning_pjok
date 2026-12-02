@@ -550,8 +550,8 @@
                         <ul class="list-disc pl-5 space-y-1">
                             <li id="formatifIntroDurationInfo" class="hidden text-amber-300 font-semibold"></li>
                             <li>Layar otomatis terkunci penuh (<em>Fullscreen</em>) saat asesmen dimulai.</li>
-                            <li>Apabila layar HP mati, keluar layar penuh, atau berpindah aplikasi, <strong>asesmen otomatis terkunci</strong> (jawaban tetap aman seperti semula &amp; tidak langsung dikirim).</li>
-                            <li>Layar hanya dapat dibuka kembali menggunakan <strong>Kunci Pembuka dari Guru</strong> sesuai data di Spreadsheet.</li>
+                            <li>Apabila layar HP mati, keluar layar penuh, atau berpindah tab (<strong>maksimal 3x</strong>), <strong>asesmen otomatis terkunci</strong> (jawaban tetap aman &amp; dibuka dengan Kunci Pembuka dari guru).</li>
+                            <li>Jika keluar tab/layar <strong>lebih dari 3x (ke-4 kalinya)</strong>, pekerjaan formatif <strong>otomatis terkirim dan tersimpan</strong> ke Spreadsheet.</li>
                         </ul>
                     </div>
 
@@ -588,7 +588,7 @@
 
                     <div class="bg-red-950/40 border border-red-500/40 rounded-2xl p-4 max-w-lg mx-auto mb-6 text-left text-xs text-red-200 space-y-1">
                         <p class="font-bold text-red-300"><i class="fa-solid fa-lock mr-1"></i> Perhatian Pengawasan Ujian:</p>
-                        <p>Saat tombol ditekan, layar otomatis terkunci penuh. Jika HP mati layar atau keluar dari aplikasi, ujian otomatis terkunci dengan jawaban tetap tersimpan dan hanya dapat dibuka dengan Kunci Pembuka dari guru.</p>
+                        <p>Saat tombol ditekan, layar otomatis terkunci penuh. Maksimal <strong>3x keluar tab/layar</strong> (dikunci &amp; dibuka dengan Kunci Pembuka guru). Lebih dari 3x keluar tab, pekerjaan otomatis tersimpan ke Spreadsheet.</p>
                     </div>
 
                     <button type="button" onclick="app.openFormatifFullscreen()" class="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-8 rounded-xl shadow-lg text-sm md:text-base inline-flex items-center justify-center gap-2 transition-all cursor-pointer">
@@ -974,7 +974,7 @@
     </div>
 
     <script>
-        const GAS_URL = "https://script.google.com/macros/s/AKfycbybdYeHkMfz2wGuAEvJI9OOBgiJmUS6N57Jj_-0Q74G9ylzLLuQO18y4CSI2NFCZGFI/exec";
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbxwHqZB_X4FShR_rs_oDM6uj3VqXbWVOhTUvEvi15l4Tubp_v88FnXhojnyKu-zP-kP/exec";
         const STORAGE_KEY = "pjok_digital_session_v1";
         window.app = window.app || {};
 
@@ -1139,6 +1139,7 @@
                 quizActive: false,
                 externalFormatifActive: false,
                 examViolations: 0,
+                maxExamExits: 3,
                 examLocked: false,
                 examRetryPaused: false,
                 examSubmitting: false,
@@ -2284,7 +2285,7 @@
                 this.state.examRetryPaused = false;
                 this.state.examSubmitting = false;
 
-                document.getElementById('formatifViolationBadge').innerText = 'Status Kunci: Aman';
+                document.getElementById('formatifViolationBadge').innerText = `Status Kunci: Aman (Maks ${this.state.maxExamExits}x Keluar)`;
                 document.getElementById('formatifIntro').classList.add('hidden');
                 document.getElementById('formatifPlayArea').classList.remove('hidden');
 
@@ -2466,7 +2467,7 @@
                 this.state.examRetryPaused = false;
                 this.state.examSubmitting = false;
 
-                document.getElementById('formatifOverlayViolationBadge').innerText = 'Status Kunci: Aman';
+                document.getElementById('formatifOverlayViolationBadge').innerText = `Status Kunci: Aman (Maks ${this.state.maxExamExits}x Keluar)`;
                 document.getElementById('formatifFullscreenIframe').src = url;
                 const overlay = document.getElementById('formatifFullscreenOverlay');
                 overlay.classList.remove('hidden');
@@ -2483,17 +2484,6 @@
                 this.clearFormatifProgressBackup();
 
                 const overlay = document.getElementById('formatifFullscreenOverlay');
-                overlay.classList.remove('hidden');
-                overlay.classList.add('flex');
-                this.requestExamFullscreen();
-            },
-
-            async finishExternalFormatif(forcedByLock = false, noteText = 'Selesai Aplikasi Formatif') {
-                if (this.state.examSubmitting) return;
-                this.state.examSubmitting = true;
-                this.state.externalFormatifActive = false;
-
-                const overlay = document.getElementById('formatifFullscreenOverlay');
                 overlay.classList.add('hidden');
                 overlay.classList.remove('flex');
                 document.getElementById('formatifFullscreenIframe').src = '';
@@ -2508,6 +2498,7 @@
                         className: this.state.className,
                         materialId: this.state.materialId,
                         answers: ['Aplikasi Formatif'],
+                        answerStatuses: [],
                         score: 0,
                         note: noteText
                     });
@@ -2535,14 +2526,32 @@
             handleExamViolation(reason) {
                 if (!this.isExamLockActive() || this.state.examSubmitting || this.state.examLocked) return;
                 this.state.examViolations++;
+                const vCount = this.state.examViolations;
+                const maxExits = this.state.maxExamExits || 3;
+
+                // Lebih dari 3x keluar tab/layar (kejadian ke-4): otomatis simpan pekerjaan formatif
+                if (vCount > maxExits) {
+                    const lockModal = document.getElementById('examLockModal');
+                    if (lockModal) {
+                        lockModal.classList.add('hidden');
+                        lockModal.classList.remove('flex');
+                    }
+                    if (this.state.quizActive) {
+                        this.submitFormatif(true, `Melebihi batas ${maxExits}x keluar tab/layar (${vCount}x)`);
+                    } else if (this.state.externalFormatifActive) {
+                        this.finishExternalFormatif(true, `Melebihi batas ${maxExits}x keluar tab/layar (${vCount}x)`);
+                    }
+                    return;
+                }
+
                 this.state.examLocked = true;
                 this.state.examRetryPaused = true;
-                const vCount = this.state.examViolations;
+                const remainingExits = Math.max(0, maxExits - vCount);
 
                 const b1 = document.getElementById('formatifViolationBadge');
                 const b2 = document.getElementById('formatifOverlayViolationBadge');
-                if (b1) b1.innerText = `Terkunci (${vCount}x Keluar)`;
-                if (b2) b2.innerText = `Terkunci (${vCount}x Keluar)`;
+                if (b1) b1.innerText = `Terkunci (${vCount}/${maxExits}x Keluar)`;
+                if (b2) b2.innerText = `Terkunci (${vCount}/${maxExits}x Keluar)`;
 
                 const answeredCount = Array.isArray(this.state.quizAnswers)
                     ? this.state.quizAnswers.filter(a => a !== null && a !== undefined).length
@@ -2551,11 +2560,16 @@
 
                 const reasonEl = document.getElementById('examLockReasonText');
                 const statusEl = document.getElementById('examLockSavedStatusText');
-                if (reasonEl) reasonEl.innerText = `${reason} (Tercatat keluar layar ke-${vCount}).`;
+                if (reasonEl) {
+                    reasonEl.innerText = `${reason} (Peringatan ke-${vCount} dari maksimal ${maxExits}x keluar tab/layar).`;
+                }
                 if (statusEl) {
+                    const warnNext = remainingExits === 0
+                        ? 'PERHATIAN: Ini adalah batas ke-3! Jika keluar tab/layar 1x lagi, pekerjaan formatif otomatis disimpan!'
+                        : `Sisa toleransi keluar tab/layar: ${remainingExits}x lagi sebelum otomatis tersimpan.`;
                     statusEl.innerText = this.state.quizActive
-                        ? `Semua ${answeredCount} dari ${totalQ} jawaban Anda tetap tersimpan utuh seperti semula dan tidak dikirim otomatis.`
-                        : 'Sesi asesmen Anda ditahan sementara dan tidak dikirim otomatis.';
+                        ? `Semua ${answeredCount} dari ${totalQ} jawaban Anda tetap tersimpan utuh. ${warnNext}`
+                        : `Sesi asesmen ditahan sementara. ${warnNext}`;
                 }
 
                 const inputEl = document.getElementById('examUnlockInput');
@@ -2596,10 +2610,11 @@
                     lockModal.classList.remove('flex');
                 }
 
+                const maxExits = this.state.maxExamExits || 3;
                 const b1 = document.getElementById('formatifViolationBadge');
                 const b2 = document.getElementById('formatifOverlayViolationBadge');
-                if (b1) b1.innerText = `Dibuka Kembali (${this.state.examViolations}x Keluar)`;
-                if (b2) b2.innerText = `Dibuka Kembali (${this.state.examViolations}x Keluar)`;
+                if (b1) b1.innerText = `Dibuka (${this.state.examViolations}/${maxExits}x Keluar)`;
+                if (b2) b2.innerText = `Dibuka (${this.state.examViolations}/${maxExits}x Keluar)`;
 
                 this.resumeFormatifAfterRetry();
                 this.saveFormatifProgressBackup();
@@ -2620,28 +2635,42 @@
                 this.exitExamFullscreen();
 
                 const d = this.state.dashboardData || {};
-                const questions = (this.state.activeFormatifQuestions && this.state.activeFormatifQuestions.length > 0)
+                const origQuestions = d.formatif || [];
+                const activeQuestions = (this.state.activeFormatifQuestions && this.state.activeFormatifQuestions.length > 0)
                     ? this.state.activeFormatifQuestions
-                    : (d.formatif || []);
+                    : origQuestions;
                 const letters = ['A', 'B', 'C', 'D', 'E'];
                 let correctCount = 0;
-                const answerLabels = [];
 
-                questions.forEach((q, idx) => {
-                    const chosenIdx = this.state.quizAnswers[idx];
-                    const chosenLabel = (chosenIdx !== null && chosenIdx !== undefined) ? (letters[chosenIdx] || String(chosenIdx + 1)) : '-';
-                    answerLabels.push(`${idx + 1}: ${chosenLabel}`);
-                    const expectedIdx = (typeof q.correctIndex === 'number')
-                        ? q.correctIndex
-                        : Math.max(0, (Number(q.answer) || 1) - 1);
-                    if (chosenIdx === expectedIdx) {
-                        correctCount++;
-                    }
+                // Petakan jawaban sesuai urutan asli soal di Spreadsheet beserta status Benar/Salah untuk pewarnaan hijau/merah
+                const orderedResults = origQuestions.map((origQ, origIdx) => {
+                    const activeIdx = activeQuestions.findIndex(aq =>
+                        (origQ.id && aq.id === origQ.id) || aq.text === origQ.text
+                    );
+                    const qObj = activeIdx !== -1 ? activeQuestions[activeIdx] : origQ;
+                    const chosenIdx = activeIdx !== -1 ? this.state.quizAnswers[activeIdx] : null;
+                    const chosenLabel = (chosenIdx !== null && chosenIdx !== undefined)
+                        ? (letters[chosenIdx] || String(chosenIdx + 1))
+                        : '-';
+                    const expectedIdx = (typeof qObj.correctIndex === 'number')
+                        ? qObj.correctIndex
+                        : Math.max(0, (Number(qObj.answer) || 1) - 1);
+                    const isCorrect = (chosenIdx !== null && chosenIdx !== undefined && chosenIdx === expectedIdx);
+                    if (isCorrect) correctCount++;
+
+                    return {
+                        label: `${origIdx + 1}: ${chosenLabel}`,
+                        isCorrect: isCorrect
+                    };
                 });
 
-                const rawScore = questions.length > 0 ? (correctCount / questions.length) * 100 : 0;
+                const answerLabels = orderedResults.map(r => r.label);
+                const answerStatuses = orderedResults.map(r => r.isCorrect);
+
+                const totalCount = origQuestions.length;
+                const rawScore = totalCount > 0 ? (correctCount / totalCount) * 100 : 0;
                 const score = Number.isInteger(rawScore) ? rawScore : Number(rawScore.toFixed(2));
-                const wrongCount = Math.max(0, questions.length - correctCount);
+                const wrongCount = Math.max(0, totalCount - correctCount);
                 const positiveFb = this.getRandomPositiveFormatifFeedback(score);
                 const noteText = `${submitReason} | Tercatat Keluar Layar: ${this.state.examViolations}x`;
 
@@ -2654,6 +2683,7 @@
                         className: this.state.className,
                         materialId: this.state.materialId,
                         answers: answerLabels,
+                        answerStatuses: answerStatuses,
                         correctCount: correctCount,
                         wrongCount: wrongCount,
                         score: score,
@@ -2683,7 +2713,7 @@
                     }
                     this.renderFormatifFeedbackBox(positiveFb);
                     document.getElementById('formatifResultSubtext').innerText = forcedAutoSubmit
-                        ? `Asesmen otomatis terkunci (${submitReason}). Nilai akhir Anda otomatis tersimpan di Spreadsheet:`
+                        ? `Asesmen otomatis tersimpan (${submitReason}). Nilai akhir Anda otomatis tercatat di Spreadsheet:`
                         : 'Nilai akhir Anda telah otomatis tercatat di Spreadsheet:';
                 } catch (err) {
                     showModal('Gagal Menyimpan Nilai', err.message, '<i class="fa-solid fa-circle-xmark text-red-500"></i>');
