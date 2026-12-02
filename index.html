@@ -634,6 +634,7 @@
                     </div>
 
                     <div id="qText" class="text-base md:text-xl font-semibold text-white mb-6 sheet-text text-justify-custom leading-relaxed"></div>
+                    <div id="qMediaContainer" class="hidden mb-6"></div>
                     <div id="qOptionsContainer" class="space-y-3 mb-8"></div>
                     <div class="flex justify-between items-center pt-4 border-t border-white/10">
                         <button type="button" id="btnQuizPrev" onclick="app.quizNav(-1)" class="bg-slate-800 hover:bg-slate-700 text-white px-5 py-3 rounded-xl font-bold text-xs md:text-sm cursor-pointer"><i class="fa-solid fa-arrow-left mr-2"></i> Sebelumnya</button>
@@ -983,7 +984,7 @@
     </div>
 
     <script>
-        const GAS_URL = "https://script.google.com/macros/s/AKfycbxwHqZB_X4FShR_rs_oDM6uj3VqXbWVOhTUvEvi15l4Tubp_v88FnXhojnyKu-zP-kP/exec";
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbxj1yVOfYEWVOn1o4sVWNHvPxGBCTSNxTANUQ_Cq-6WzbWVkOihSQYi7gEJmixAybWu/exec";
         const STORAGE_KEY = "pjok_digital_session_v1";
         window.app = window.app || {};
 
@@ -1577,40 +1578,62 @@
                     if (timeMatch) {
                         const rawTime = timeMatch[1];
                         if (/^\d+$/.test(rawTime)) {
-                            startParam = `?start=${rawTime}`;
+                            startParam = `?start=${rawTime}&rel=0`;
                         } else {
                             const h = (rawTime.match(/(\d+)h/i) || [0, 0])[1];
                             const m = (rawTime.match(/(\d+)m/i) || [0, 0])[1];
                             const s = (rawTime.match(/(\d+)s/i) || [0, 0])[1];
                             const totalSec = (parseInt(h, 10) * 3600) + (parseInt(m, 10) * 60) + parseInt(s, 10);
-                            if (totalSec > 0) startParam = `?start=${totalSec}`;
+                            startParam = totalSec > 0 ? `?start=${totalSec}&rel=0` : '?rel=0';
                         }
+                    } else {
+                        startParam = '?rel=0';
                     }
-                    return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}${startParam}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+                    return `<iframe src="https://www.youtube-nocookie.com/embed/${ytMatch[1]}${startParam}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
                 }
 
                 // Ekstrak ID file Google Drive dari berbagai format URL
                 const gdMatch = clean.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+                                clean.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^"'\s]*id=([a-zA-Z0-9_-]+)/) ||
                                 clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
 
                 const isImageExt = /\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?.*)?$/i.test(clean);
-                const hasImgHint = /(gambar|foto|image|img|poster|ilustrasi|diagram|chart)/i.test(clean);
+                const hasImgHint = /(gambar|foto|image|img|poster|ilustrasi|diagram|chart|googleusercontent\.com|imgur\.com|unsplash\.com|ibb\.co|postimg\.cc|cloudinary\.com)/i.test(clean);
 
                 if (isImageExt || hasImgHint) {
                     const imgSrc = gdMatch ? `https://lh3.googleusercontent.com/d/${gdMatch[1]}` : clean;
                     const fallbackSrc = gdMatch ? `https://drive.google.com/uc?export=view&id=${gdMatch[1]}` : 'https://images.unsplash.com/photo-1517649763962-0c623066013b?w=800';
-                    return `<img src="${imgSrc}" alt="Gambar Materi Pembelajaran" class="rounded-xl max-w-full h-auto mx-auto shadow-lg" onerror="this.onerror=null; this.src='${fallbackSrc}';">`;
+                    return `<img src="${imgSrc}" alt="Gambar Pembelajaran PJOK" class="rounded-xl max-w-full h-auto mx-auto shadow-lg" onerror="this.onerror=null; this.src='${fallbackSrc}';">`;
                 }
 
                 if (gdMatch) {
-                    return `<img src="https://lh3.googleusercontent.com/d/${gdMatch[1]}" alt="Media Materi" class="rounded-xl max-w-full h-auto mx-auto shadow-lg" onerror="this.style.display='none'; const nextEl=this.nextElementSibling; if(nextEl) nextEl.style.display='block';"><iframe src="https://drive.google.com/file/d/${gdMatch[1]}/preview" style="display:none;" allowfullscreen></iframe>`;
+                    return `<img src="https://lh3.googleusercontent.com/d/${gdMatch[1]}" alt="Gambar Media Pembelajaran" class="rounded-xl max-w-full h-auto mx-auto shadow-lg" onerror="this.style.display='none'; const nextEl=this.nextElementSibling; if(nextEl) nextEl.style.display='block';"><iframe src="https://drive.google.com/file/d/${gdMatch[1]}/preview" style="display:none;" allowfullscreen></iframe>`;
                 }
 
                 return `<a href="${clean}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-brand-orange underline text-xs md:text-sm font-semibold"><i class="fa-solid fa-up-right-from-square"></i> Buka Media Pendukung</a>`;
             },
 
+            renderRichTextWithMedia(rawText) {
+                const text = String(rawText || '').trim();
+                if (!text) return '';
+                const wrappedTagMatch = text.match(/^\[(?:img|gambar|foto|image|media|video|vid|youtube)\s*:\s*(.+?)\]$/i);
+                const targetUrl = wrappedTagMatch ? wrappedTagMatch[1].trim() : text;
+                if (/^https?:\/\/\S+$/i.test(targetUrl)) {
+                    const isYt = /(?:youtube\.com|youtu\.be)/i.test(targetUrl);
+                    const ytBtn = isYt
+                        ? `<div class="mt-2 flex justify-end"><a href="${targetUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/40 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all"><i class="fa-brands fa-youtube text-red-400"></i> Tonton Langsung di YouTube</a></div>`
+                        : '';
+                    return `<div class="media-container my-2">${this.formatMediaEmbed(targetUrl)}${ytBtn}</div>`;
+                }
+                return this.parseMediaTags(text);
+            },
+
             parseMediaTags(text) {
-                const lines = String(text || '').split(/\r?\n/);
+                const expandedText = String(text || '').replace(
+                    /(\[(?:img|gambar|foto|image|media|video|vid|youtube)\s*:\s*[^\]]+\])/gi,
+                    '\n$1\n'
+                );
+                const lines = expandedText.split(/\r?\n/);
                 let html = '';
                 let inHighlightBox = false;
 
@@ -1623,17 +1646,27 @@
 
                     const tagMatch = line.match(/^\[(?:img|gambar|foto|image|media|video|vid|youtube)\s*:\s*(.+?)\]$/i);
                     if (tagMatch) {
-                        const mediaHtml = this.formatMediaEmbed(tagMatch[1].trim());
-                        html += `<div class="media-container my-3">${mediaHtml}</div>`;
+                        const rawMediaUrl = tagMatch[1].trim();
+                        const mediaHtml = this.formatMediaEmbed(rawMediaUrl);
+                        const isYt = /(?:youtube\.com|youtu\.be)/i.test(rawMediaUrl);
+                        const ytFallbackBtn = isYt
+                            ? `<div class="mt-2 flex justify-end"><a href="${rawMediaUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/40 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all"><i class="fa-brands fa-youtube text-red-400"></i> Tonton Langsung di YouTube</a></div>`
+                            : '';
+                        html += `<div class="media-container my-3">${mediaHtml}${ytFallbackBtn}</div>`;
                         return;
                     }
 
                     if (/^https?:\/\/\S+$/i.test(line)) {
-                        const isImgUrl = /\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?.*)?$/i.test(line) ||
-                                         /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)/i.test(line) ||
-                                         /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)/i.test(line);
-                        if (isImgUrl) {
-                            html += `<div class="media-container my-3">${this.formatMediaEmbed(line)}</div>`;
+                        const isMediaUrl = /\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?.*)?$/i.test(line) ||
+                                           /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=|thumbnail\?id=)/i.test(line) ||
+                                           /(?:googleusercontent\.com|imgur\.com|unsplash\.com|ibb\.co|postimg\.cc|cloudinary\.com)/i.test(line) ||
+                                           /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)/i.test(line);
+                        if (isMediaUrl) {
+                            const isYt = /(?:youtube\.com|youtu\.be)/i.test(line);
+                            const ytFallbackBtn = isYt
+                                ? `<div class="mt-2 flex justify-end"><a href="${line}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/40 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all"><i class="fa-brands fa-youtube text-red-400"></i> Tonton Langsung di YouTube</a></div>`
+                                : '';
+                            html += `<div class="media-container my-3">${this.formatMediaEmbed(line)}${ytFallbackBtn}</div>`;
                             return;
                         }
                     }
@@ -1893,14 +1926,15 @@
 
                     let inner = `<h4 class="text-purple-400 font-bold text-sm md:text-lg border-b border-white/10 pb-2">${phase.title}</h4>`;
                     if (phase.data.teks) {
-                        inner += `<div class="text-gray-300 text-xs md:text-sm sheet-text text-justify-custom leading-relaxed">${phase.data.teks}</div>`;
+                        inner += `<div class="text-gray-300 text-xs md:text-sm space-y-2 leading-relaxed">${this.parseMediaTags(phase.data.teks)}</div>`;
                     }
                     (phase.data.soalList || []).forEach(q => {
                         const draftVal = savedDrafts[globalQIdx] || '';
+                        const cleanQuestionAttr = String(q).replace(/\[(?:img|gambar|foto|image|media|video|vid|youtube)\s*:\s*[^\]]+\]/gi, '').trim();
                         inner += `
-                            <div class="space-y-1.5 pt-2">
-                                <label class="block text-xs md:text-sm font-semibold text-white">${q}</label>
-                                <textarea rows="3" required oninput="app.saveDraft()" data-question="${q.replace(/"/g, '&quot;')}" class="w-full bg-slate-900 border border-slate-600 rounded-xl p-3 text-xs md:text-sm text-white focus:outline-none focus:border-purple-500" placeholder="Ketik jawabanmu di sini...">${draftVal}</textarea>
+                            <div class="space-y-2 pt-2">
+                                <div class="text-xs md:text-sm font-semibold text-white space-y-2">${this.parseMediaTags(q)}</div>
+                                <textarea rows="3" required oninput="app.saveDraft()" data-question="${cleanQuestionAttr.replace(/"/g, '&quot;')}" class="w-full bg-slate-900 border border-slate-600 rounded-xl p-3 text-xs md:text-sm text-white focus:outline-none focus:border-purple-500" placeholder="Ketik jawabanmu di sini...">${draftVal}</textarea>
                             </div>
                         `;
                         globalQIdx++;
@@ -2013,9 +2047,16 @@
 
                 document.getElementById('tugasJudulUtama').innerText = tugas.judul || 'Penugasan';
                 document.getElementById('tugasDeadline').innerText = 'Batas waktu: ' + (tugas.deadline || '-');
-                if (tugas.deskripsi) {
+                if (tugas.deskripsi || tugas.mediaUrl) {
                     descBox.classList.remove('hidden');
-                    descBox.innerText = tugas.deskripsi;
+                    let descHtml = '';
+                    if (tugas.deskripsi) {
+                        descHtml += `<div class="space-y-2">${this.parseMediaTags(tugas.deskripsi)}</div>`;
+                    }
+                    if (tugas.mediaUrl) {
+                        descHtml += `<div class="mt-3">${this.renderRichTextWithMedia(tugas.mediaUrl)}</div>`;
+                    }
+                    descBox.innerHTML = descHtml;
                 } else {
                     descBox.classList.add('hidden');
                 }
@@ -2026,7 +2067,7 @@
                     const div = document.createElement('div');
                     div.className = 'space-y-2';
                     div.innerHTML = `
-                        <label class="block text-xs md:text-sm font-semibold text-white">${q}</label>
+                        <div class="text-xs md:text-sm font-semibold text-white space-y-2">${this.parseMediaTags(q)}</div>
                         <textarea rows="4" required oninput="app.saveDraft()" class="w-full bg-slate-900 border border-slate-600 rounded-xl p-3 text-xs md:text-sm text-white focus:outline-none focus:border-brand-orange" placeholder="Ketik jawaban tugas di sini...">${drafts[idx] || ''}</textarea>
                     `;
                     container.appendChild(div);
@@ -2141,6 +2182,7 @@
                     return {
                         id: q.id,
                         text: q.text,
+                        mediaUrl: q.mediaUrl || '',
                         options: shuffledOptions.map(item => item.text),
                         correctIndex: newCorrectIdx >= 0 ? newCorrectIdx : 0
                     };
@@ -2456,50 +2498,17 @@
                 document.getElementById('qCurrentIdx').innerText = String(idx + 1);
                 document.getElementById('qTotal').innerText = String(questions.length);
                 const cleanQuestionText = String(q.text || '').replace(/^\s*\d+\s*[\.\)]\s*/, '');
-                document.getElementById('qText').innerText = cleanQuestionText;
+                document.getElementById('qText').innerHTML = this.parseMediaTags(cleanQuestionText);
 
-                const optContainer = document.getElementById('qOptionsContainer');
-                optContainer.innerHTML = '';
-                const letters = ['A', 'B', 'C', 'D', 'E'];
-
-                (q.options || []).forEach((optText, oIdx) => {
-                    const selected = this.state.quizAnswers[idx] === oIdx;
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.onclick = () => {
-                        this.state.quizAnswers[idx] = oIdx;
-                        this.saveFormatifProgressBackup();
-                        this.renderFormatifNumberBoxes();
-                        this.renderQuizQuestion();
-                    };
-                    btn.className = selected
-                        ? 'w-full text-left p-4 rounded-2xl border-2 border-brand-orange bg-orange-500/20 text-white font-semibold flex items-start gap-3 transition-all cursor-pointer'
-                        : 'w-full text-left p-4 rounded-2xl border border-slate-700 bg-slate-800/80 hover:bg-slate-800 text-gray-200 flex items-start gap-3 transition-all cursor-pointer';
-                    btn.innerHTML = `
-                        <span class="w-7 h-7 rounded-lg ${selected ? 'bg-brand-orange text-white' : 'bg-slate-700 text-gray-300'} font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${letters[oIdx] || (oIdx + 1)}</span>
-                        <span class="text-xs md:text-sm leading-relaxed">${optText}</span>
-                    `;
-                    optContainer.appendChild(btn);
-                });
-
-                document.getElementById('btnQuizPrev').disabled = idx === 0;
-                document.getElementById('btnQuizPrev').classList.toggle('opacity-40', idx === 0);
-
-                const isLast = idx === questions.length - 1;
-                document.getElementById('btnQuizNext').classList.toggle('hidden', isLast);
-                document.getElementById('btnQuizSubmit').classList.toggle('hidden', !isLast);
-            },
-
-            quizNav(delta) {
-                const d = this.state.dashboardData || {};
-                const questions = (this.state.activeFormatifQuestions && this.state.activeFormatifQuestions.length > 0)
-                    ? this.state.activeFormatifQuestions
-                    : (d.formatif || []);
-                const next = this.state.quizIndex + delta;
-                if (next >= 0 && next < questions.length) {
-                    this.state.quizIndex = next;
-                    this.renderFormatifNumberBoxes();
-                    this.renderQuizQuestion();
+                const qMediaBox = document.getElementById('qMediaContainer');
+                if (qMediaBox) {
+                    if (q.mediaUrl) {
+                        qMediaBox.classList.remove('hidden');
+                        qMediaBox.innerHTML = this.renderRichTextWithMedia(q.mediaUrl);
+                    } else {
+                        qMediaBox.classList.add('hidden');
+                        qMediaBox.innerHTML = '';
+                    }
                 }
             },
 
