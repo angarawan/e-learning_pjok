@@ -262,10 +262,19 @@
         <!-- SIDEBAR -->
         <aside id="appSidebar" class="md:w-64 glass-card border-r border-white/10 md:h-full flex flex-col overflow-hidden transition-all duration-300 z-50 shrink-0">
             <div class="flex items-center justify-between p-4 md:p-6 shrink-0 border-b border-white/10">
-                <div class="flex items-center gap-3 overflow-hidden">
-                    <div class="w-10 h-10 rounded-full bg-brand-orange flex items-center justify-center text-white font-black shrink-0">P</div>
-                    <span id="sidebarLogoText" class="font-bold text-lg hidden md:block">PJOK DIGITAL</span>
-                    <span class="font-bold text-lg mobile-title md:hidden">PJOK DIGITAL</span>
+                <div class="flex items-center gap-3 overflow-hidden min-w-0">
+                    <div class="w-10 h-10 md:w-11 md:h-11 rounded-full bg-brand-orange border-2 border-brand-orange/80 flex items-center justify-center text-white font-black shrink-0 overflow-hidden shadow-md">
+                        <img id="sidebarAvatarImg" src="" alt="Foto Profil" class="hidden w-full h-full object-cover">
+                        <span id="sidebarAvatarInitial" class="text-base md:text-lg">P</span>
+                    </div>
+                    <div id="sidebarLogoText" class="min-w-0 hidden md:block">
+                        <div class="font-extrabold text-sm leading-tight tracking-wide text-white truncate">PJOK DIGITAL</div>
+                        <div id="sidebarStudentName" class="text-[11px] font-medium text-brand-orange truncate mt-0.5">Nama Murid</div>
+                    </div>
+                    <div class="mobile-title min-w-0 md:hidden">
+                        <div class="font-extrabold text-sm leading-tight tracking-wide text-white truncate">PJOK DIGITAL</div>
+                        <div id="sidebarStudentNameMobile" class="text-[11px] font-medium text-brand-orange truncate mt-0.5">Nama Murid</div>
+                    </div>
                 </div>
                 <button type="button" onclick="app.toggleSidebar()" class="text-2xl text-gray-300 hover:text-white p-1 cursor-pointer"><i class="fa-solid fa-xmark md:fa-bars"></i></button>
             </div>
@@ -1565,6 +1574,29 @@
                 }
                 if (reqBanner) {
                     reqBanner.classList.toggle('hidden', complete);
+                }
+
+                // Sinkron Foto Profil & Nama Lengkap Murid ke Sidebar
+                const sideImg = document.getElementById('sidebarAvatarImg');
+                const sideInit = document.getElementById('sidebarAvatarInitial');
+                const sideName = document.getElementById('sidebarStudentName');
+                const sideNameMob = document.getElementById('sidebarStudentNameMobile');
+                const displayName = this.state.studentName || 'Murid';
+
+                if (sideName) sideName.innerText = displayName;
+                if (sideNameMob) sideNameMob.innerText = displayName;
+                if (p.photoDataUrl) {
+                    if (sideImg) {
+                        sideImg.src = p.photoDataUrl;
+                        sideImg.classList.remove('hidden');
+                    }
+                    if (sideInit) sideInit.classList.add('hidden');
+                } else {
+                    if (sideImg) sideImg.classList.add('hidden');
+                    if (sideInit) {
+                        sideInit.innerText = displayName.charAt(0).toUpperCase();
+                        sideInit.classList.remove('hidden');
+                    }
                 }
 
                 // Sinkron otomatis ke formulir Pengajuan Izin
