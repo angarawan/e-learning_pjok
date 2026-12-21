@@ -3711,6 +3711,21 @@
                         opt.textContent = c;
                         catSelect.appendChild(opt);
                     });
+
+                    // Otomatis pilih kategori yang sesuai dengan materi yang dipilih di awal
+                    const matTitle = ((this.state.dashboardData && this.state.dashboardData.materi && this.state.dashboardData.materi.judul) || this.state.materialTitle || '').toLowerCase();
+                    if (matTitle) {
+                        const matchedCat = cats.find(c => {
+                            const cl = c.toLowerCase();
+                            return matTitle.includes(cl) || cl.includes(matTitle);
+                        }) || cats.find(c => {
+                            const words = c.toLowerCase().split(/\s+/).filter(w => w.length >= 4);
+                            return words.some(w => matTitle.includes(w));
+                        });
+                        if (matchedCat) {
+                            catSelect.value = matchedCat;
+                        }
+                    }
                 }
                 this.filterGlosarium();
             },
@@ -4171,7 +4186,6 @@
                   <div class="meta-box">
                     <strong>Nama Murid:</strong> ${studentName}<br>
                     <strong>Kelas:</strong> ${className}<br>
-                    <strong>Materi Pembelajaran:</strong> ${materialTitle}<br>
                     <strong>Tanggal Persetujuan:</strong> ${dateStr}
                   </div>
                   <table>
