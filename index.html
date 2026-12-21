@@ -320,7 +320,7 @@
         </div>
 
         <!-- MAIN CONTENT AREA -->
-        <main class="flex-1 w-full min-w-0 max-w-full p-4 md:p-8 min-h-[calc(100vh-72px)] md:min-h-0 md:h-full overflow-y-auto overflow-x-hidden relative flex flex-col">
+        <main class="flex-1 w-full min-w-0 max-w-full p-4 md:p-8 pb-24 md:pb-24 min-h-[calc(100vh-72px)] md:min-h-0 md:h-full overflow-y-auto overflow-x-hidden relative flex flex-col">
             
             <!-- DASHBOARD CONTENT -->
             <div id="content-dashboard" class="content-section w-full max-w-full my-auto md:my-0">
@@ -1285,10 +1285,34 @@
             </div>
 
         </main>
+
+        <!-- BOTTOM NAVIGATION BAR -->
+        <nav id="bottomNavBar" class="fixed bottom-0 left-0 right-0 md:left-64 z-40 glass-card border-t border-white/10 px-2 py-2 flex items-center justify-around bg-slate-950/95 backdrop-blur-md">
+            <button type="button" onclick="app.navigateTo('dashboard')" data-bnav="dashboard" class="bnav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-gray-300 hover:text-white transition-all cursor-pointer">
+                <i class="fa-solid fa-house text-base"></i>
+                <span class="text-[10px] font-semibold">Home</span>
+            </button>
+            <button type="button" onclick="app.navigateTo('materi')" data-bnav="materi" class="bnav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-gray-300 hover:text-white transition-all cursor-pointer">
+                <i class="fa-solid fa-book-open text-base"></i>
+                <span class="text-[10px] font-semibold">Materi</span>
+            </button>
+            <button type="button" onclick="app.navigateTo('lkm')" data-bnav="lkm" class="bnav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-gray-300 hover:text-white transition-all cursor-pointer">
+                <i class="fa-solid fa-file-signature text-base"></i>
+                <span class="text-[10px] font-semibold">LKM</span>
+            </button>
+            <button type="button" onclick="app.navigateTo('formatif')" data-bnav="formatif" class="bnav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-gray-300 hover:text-white transition-all cursor-pointer">
+                <i class="fa-solid fa-stopwatch text-base"></i>
+                <span class="text-[10px] font-semibold">Formatif</span>
+            </button>
+            <button type="button" onclick="app.navigateTo('profil')" data-bnav="profil" class="bnav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-gray-300 hover:text-white transition-all cursor-pointer">
+                <i class="fa-solid fa-user text-base"></i>
+                <span class="text-[10px] font-semibold">Profil</span>
+            </button>
+        </nav>
     </div>
 
     <script>
-        const GAS_URL = "https://script.google.com/macros/s/AKfycbxeCDIHBanL-WaIZJ2VappKNmcs53QAfQxPLvoHvtuAy_TwgR34VH3_V_YKnTM0Bb_w/exec";
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbwtDUNYCJxIb7WCYOPveUbpXi4sX7nfnUOAfG5IkiwxqFkF4ATXuQ710ALGKl7M7iby/exec";
         const STORAGE_KEY = "pjok_digital_session_v1";
         window.app = window.app || {};
 
@@ -1530,7 +1554,6 @@
                 const p = this.state.profile || {};
                 return Boolean(
                     p.completed &&
-                    p.photoDataUrl &&
                     String(p.parentName || '').trim() &&
                     String(p.parentWa || '').trim() &&
                     String(p.address || '').trim()
@@ -1941,6 +1964,15 @@
 
             setupDashboard() {
                 const d = this.state.dashboardData || {};
+                if (d.savedProfile && d.savedProfile.completed) {
+                    this.state.profile = {
+                        photoDataUrl: (this.state.profile && this.state.profile.photoDataUrl) || d.savedProfile.photoUrl || '',
+                        parentName: d.savedProfile.parentName || '',
+                        parentWa: d.savedProfile.parentWa || '',
+                        address: d.savedProfile.address || '',
+                        completed: true
+                    };
+                }
                 document.getElementById('lblStudentName').innerText = this.state.studentName;
                 document.getElementById('lblStudentClass').innerText = this.state.className;
                 document.getElementById('lblMaterialTitle').innerText = (d.materi && d.materi.judul) ? d.materi.judul : this.state.materialTitle;
@@ -2122,215 +2154,139 @@
                     }
                 });
 
-                const titles = {
+                document.querySelectorAll('.bnav-btn').forEach(btn => {
+                    btn.classList.remove('text-brand-orange', 'bg-brand-orange/15');
+                    btn.classList.add('text-gray-300');
+                    if (btn.dataset.bnav === target) {
+                        btn.classList.add('text-brand-orange', 'bg-brand-orange/15');
+                        btn.classList.remove('text-gray-300');
+                    }
+                });
+
+                const titleMap = {
                     dashboard: 'Dashboard',
-                    materi: 'Materi Pembelajaran',
-                    lkm: 'Lembar Kerja Murid (LKM)',
-                    tugas: 'Penugasan',
-                    formatif: 'Asesmen Formatif',
+                    materi: 'Materi',
+                    lkm: 'LKM',
+                    tugas: 'Tugas',
+                    formatif: 'Formatif',
                     refleksi: 'Refleksi & Umpan Balik',
                     kalkulator: 'Kalkulator Kebugaran',
                     glosarium: 'Glosarium PJOK',
-                    kisikisi: 'Kisi-Kisi Asesmen',
-                    latihan: 'Latihan Soal Mandiri',
+                    kisikisi: 'Kisi-Kisi',
+                    latihan: 'Latihan Soal',
                     kesepakatan: 'Kesepakatan Kelas',
                     izin: 'Pengajuan Izin',
                     profil: 'Profil Saya'
                 };
-                const mobileTitle = document.getElementById('lblMobileHeaderTitle');
-                if (mobileTitle) mobileTitle.innerText = titles[target] || 'Dashboard';
+                const mobTitle = document.getElementById('lblMobileHeaderTitle');
+                if (mobTitle) mobTitle.innerText = titleMap[target] || 'PJOK Digital';
 
                 const sidebar = document.getElementById('appSidebar');
                 const overlay = document.getElementById('sidebarOverlay');
-                if (sidebar && sidebar.classList.contains('mobile-open')) {
+                if (window.innerWidth < 768 && sidebar && sidebar.classList.contains('mobile-open')) {
                     sidebar.classList.remove('mobile-open');
-                    overlay.classList.remove('active');
+                    if (overlay) overlay.classList.remove('active');
                 }
 
                 if (target === 'kesepakatan') {
-                    setTimeout(() => this.initKesepakatanSignaturePad(), 60);
-                }
-                if (target === 'izin') {
+                    setTimeout(() => this.initKesepakatanSignaturePad(), 100);
+                } else if (target === 'izin') {
                     setTimeout(() => {
                         this.initIzinSignaturePad('ortu');
                         this.initIzinSignaturePad('murid');
                         this.refreshIzinGps();
-                        if (!this.state.izinPhotoDataUrl) {
-                            this.startIzinCamera();
-                        }
-                    }, 80);
+                    }, 100);
                 } else {
-                    this.stopIzinCamera();
+                    if (typeof this.stopIzinCamera === 'function') this.stopIzinCamera();
                 }
-                if (target === 'formatif') {
-                    this.setupFormatif();
+
+                if (target === 'profil') {
+                    this.renderProfileForm();
                 }
 
                 this.saveSession();
             },
 
             updateProgress() {
-                const p = this.state.progress;
-                const steps = [p.materi, p.lkm, p.tugas, p.formatif, p.refleksi];
-                const doneCount = steps.filter(Boolean).length;
-                const pct = Math.round((doneCount / steps.length) * 100);
-                document.getElementById('lblTotalProgress').innerText = pct + '%';
-
-                const setIcon = (id, done) => {
-                    const el = document.getElementById(id);
-                    if (!el) return;
-                    el.innerHTML = done
-                        ? '<i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>'
-                        : '<i class="fa-regular fa-circle text-gray-500 text-xs"></i>';
-                };
-                setIcon('status-materi-icon', p.materi);
-                setIcon('status-lkm-icon', p.lkm);
-                setIcon('status-tugas-icon', p.tugas);
-                setIcon('status-formatif-icon', p.formatif);
-                setIcon('status-refleksi-icon', p.refleksi);
-
-                document.getElementById('profStatMateri').innerText = p.materi ? 'Selesai' : 'Belum Selesai';
-                document.getElementById('profStatTugas').innerText = p.tugas ? 'Sudah Dikirim' : 'Belum Dikirim';
-                document.getElementById('profStatNilai').innerText = p.formatifScore !== null ? p.formatifScore : (p.formatif ? 'Tercatat' : '-');
-                document.getElementById('profStatRefleksi').innerText = p.refleksi ? 'Sudah Diisi' : 'Belum Diisi';
-            },
-
-            formatMediaEmbed(url) {
-                if (!url) return '';
-                const clean = url.trim().replace(/^["']|["']$/g, '');
-                const ytMatch = clean.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-                if (ytMatch) {
-                    const timeMatch = clean.match(/[?&](?:t|start)=([0-9hms]+)/i);
-                    let startParam = '';
-                    if (timeMatch) {
-                        const rawTime = timeMatch[1];
-                        if (/^\d+$/.test(rawTime)) {
-                            startParam = `?start=${rawTime}&rel=0`;
-                        } else {
-                            const h = (rawTime.match(/(\d+)h/i) || [0, 0])[1];
-                            const m = (rawTime.match(/(\d+)m/i) || [0, 0])[1];
-                            const s = (rawTime.match(/(\d+)s/i) || [0, 0])[1];
-                            const totalSec = (parseInt(h, 10) * 3600) + (parseInt(m, 10) * 60) + parseInt(s, 10);
-                            startParam = totalSec > 0 ? `?start=${totalSec}&rel=0` : '?rel=0';
-                        }
-                    } else {
-                        startParam = '?rel=0';
+                const p = this.state.progress || {};
+                const keys = ['materi', 'lkm', 'tugas', 'formatif', 'refleksi'];
+                let done = 0;
+                keys.forEach(k => {
+                    const isDone = Boolean(p[k]);
+                    if (isDone) done++;
+                    const iconEl = document.getElementById(`status-${k}-icon`);
+                    if (iconEl) {
+                        iconEl.innerHTML = isDone
+                            ? '<i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>'
+                            : '<i class="fa-regular fa-circle text-gray-500 text-xs"></i>';
                     }
-                    return `<iframe src="https://www.youtube-nocookie.com/embed/${ytMatch[1]}${startParam}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
-                }
+                });
+                const pct = Math.round((done / keys.length) * 100);
+                const lbl = document.getElementById('lblTotalProgress');
+                if (lbl) lbl.innerText = `${pct}%`;
 
-                const gdMatch = clean.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
-                                clean.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^"'\s]*id=([a-zA-Z0-9_-]+)/) ||
-                                clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-
-                const isImageExt = /\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?.*)?$/i.test(clean);
-                const hasImgHint = /(gambar|foto|image|img|poster|ilustrasi|diagram|chart|googleusercontent\.com|imgur\.com|unsplash\.com|ibb\.co|postimg\.cc|cloudinary\.com)/i.test(clean);
-
-                if (isImageExt || hasImgHint) {
-                    const imgSrc = gdMatch ? `https://lh3.googleusercontent.com/d/${gdMatch[1]}` : clean;
-                    const fallbackSrc = gdMatch ? `https://drive.google.com/uc?export=view&id=${gdMatch[1]}` : 'https://images.unsplash.com/photo-1517649763962-0c623066013b?w=800';
-                    return `<img src="${imgSrc}" alt="Gambar Pembelajaran PJOK" class="rounded-xl max-w-full h-auto mx-auto shadow-lg" onerror="this.onerror=null; this.src='${fallbackSrc}';">`;
-                }
-
-                if (gdMatch) {
-                    return `<img src="https://lh3.googleusercontent.com/d/${gdMatch[1]}" alt="Gambar Media Pembelajaran" class="rounded-xl max-w-full h-auto mx-auto shadow-lg" onerror="this.style.display='none'; const nextEl=this.nextElementSibling; if(nextEl) nextEl.style.display='block';"><iframe src="https://drive.google.com/file/d/${gdMatch[1]}/preview" style="display:none;" allowfullscreen></iframe>`;
-                }
-
-                return `<a href="${clean}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-brand-orange underline text-xs md:text-sm font-semibold"><i class="fa-solid fa-up-right-from-square"></i> Buka Media Pendukung</a>`;
+                const sm = document.getElementById('profStatMateri');
+                const st = document.getElementById('profStatTugas');
+                const sn = document.getElementById('profStatNilai');
+                const sr = document.getElementById('profStatRefleksi');
+                if (sm) sm.innerText = p.materi ? 'Selesai' : 'Belum Selesai';
+                if (st) st.innerText = p.tugas ? 'Terkirim' : 'Belum Dikirim';
+                if (sn) sn.innerText = (p.formatifScore !== null && p.formatifScore !== undefined) ? String(p.formatifScore) : '-';
+                if (sr) sr.innerText = p.refleksi ? 'Sudah Diisi' : 'Belum Diisi';
             },
 
-            renderRichTextWithMedia(rawText) {
-                const text = String(rawText || '').trim();
-                if (!text) return '';
-                const wrappedTagMatch = text.match(/^\[(?:img|gambar|foto|image|media|video|vid|youtube)\s*:\s*(.+?)\]$/i);
-                const targetUrl = wrappedTagMatch ? wrappedTagMatch[1].trim() : text;
-                if (/^https?:\/\/\S+$/i.test(targetUrl)) {
-                    const isYt = /(?:youtube\.com|youtu\.be)/i.test(targetUrl);
-                    const ytBtn = isYt
-                        ? `<div class="mt-2 flex justify-end"><a href="${targetUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/40 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all"><i class="fa-brands fa-youtube text-red-400"></i> Tonton Langsung di YouTube</a></div>`
-                        : '';
-                    return `<div class="media-container my-2">${this.formatMediaEmbed(targetUrl)}${ytBtn}</div>`;
+            formatMediaEmbed(rawUrl) {
+                const url = String(rawUrl || '').trim();
+                if (!url) return '';
+
+                // Google Drive link -> Direct image / preview
+                const driveMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([a-zA-Z0-9_-]+)/i);
+                if (driveMatch && driveMatch[1]) {
+                    const id = driveMatch[1];
+                    return `<img src="https://lh3.googleusercontent.com/d/${id}" alt="Media Pembelajaran" class="rounded-xl max-w-full h-auto mx-auto shadow-lg" onerror="this.onerror=null; this.outerHTML='<iframe src=&quot;https://drive.google.com/file/d/${id}/preview&quot; class=&quot;w-full aspect-video rounded-xl border-none&quot; allow=&quot;autoplay&quot;></iframe>';">`;
                 }
-                return this.parseMediaTags(text);
+
+                // YouTube link -> Embed iframe
+                const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/i);
+                if (ytMatch && ytMatch[1]) {
+                    return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}" class="w-full aspect-video rounded-xl border-none shadow-lg" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                }
+
+                // Direct video file
+                if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+                    return `<video src="${url}" controls class="w-full rounded-xl shadow-lg"></video>`;
+                }
+
+                // Direct image or fallback link
+                if (/\.(jpg|jpeg|png|gif|webp|svg)(\?.*)?$/i.test(url)) {
+                    return `<img src="${url}" alt="Media Pembelajaran" class="rounded-xl max-w-full h-auto mx-auto shadow-lg">`;
+                }
+
+                return `<a href="${url}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-sky-400 hover:underline text-xs md:text-sm"><i class="fa-solid fa-up-right-from-square"></i> Buka Media Pendukung</a>`;
             },
 
             parseMediaTags(text) {
-                const expandedText = String(text || '').replace(
-                    /(\[(?:img|gambar|foto|image|media|video|vid|youtube)\s*:\s*[^\]]+\])/gi,
-                    '\n$1\n'
+                if (!text) return '';
+                const escaped = String(text)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+                const withMedia = escaped.replace(
+                    /\[(?:img|gambar|foto|image|media|video|vid|youtube)\s*:\s*([^\]]+)\]/gi,
+                    (_, url) => `<div class="media-container my-2">${this.formatMediaEmbed(url.trim())}</div>`
                 );
-                const lines = expandedText.split(/\r?\n/);
-                let html = '';
-                let inHighlightBox = false;
+                return withMedia
+                    .replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white">$1</strong>')
+                    .replace(/\n/g, '<br>');
+            },
 
-                lines.forEach(rawLine => {
-                    const line = rawLine.trim();
-                    if (!line) {
-                        if (inHighlightBox) html += '<div class="h-2"></div>';
-                        return;
-                    }
-
-                    const tagMatch = line.match(/^\[(?:img|gambar|foto|image|media|video|vid|youtube)\s*:\s*(.+?)\]$/i);
-                    if (tagMatch) {
-                        const rawMediaUrl = tagMatch[1].trim();
-                        const mediaHtml = this.formatMediaEmbed(rawMediaUrl);
-                        const isYt = /(?:youtube\.com|youtu\.be)/i.test(rawMediaUrl);
-                        const ytFallbackBtn = isYt
-                            ? `<div class="mt-2 flex justify-end"><a href="${rawMediaUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/40 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all"><i class="fa-brands fa-youtube text-red-400"></i> Tonton Langsung di YouTube</a></div>`
-                            : '';
-                        html += `<div class="media-container my-3">${mediaHtml}${ytFallbackBtn}</div>`;
-                        return;
-                    }
-
-                    if (/^https?:\/\/\S+$/i.test(line)) {
-                        const isMediaUrl = /\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?.*)?$/i.test(line) ||
-                                           /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=|thumbnail\?id=)/i.test(line) ||
-                                           /(?:googleusercontent\.com|imgur\.com|unsplash\.com|ibb\.co|postimg\.cc|cloudinary\.com)/i.test(line) ||
-                                           /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)/i.test(line);
-                        if (isMediaUrl) {
-                            const isYt = /(?:youtube\.com|youtu\.be)/i.test(line);
-                            const ytFallbackBtn = isYt
-                                ? `<div class="mt-2 flex justify-end"><a href="${line}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/40 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all"><i class="fa-brands fa-youtube text-red-400"></i> Tonton Langsung di YouTube</a></div>`
-                                : '';
-                            html += `<div class="media-container my-3">${this.formatMediaEmbed(line)}${ytFallbackBtn}</div>`;
-                            return;
-                        }
-                    }
-
-                    const boldHeaderMatch = line.match(/^\*\*(.+?)\*\*:?$/);
-                    if (boldHeaderMatch) {
-                        if (inHighlightBox) {
-                            html += '</div>';
-                        }
-                        html += `<div class="bg-orange-500/20 border border-orange-400/60 rounded-2xl p-4 md:p-5 space-y-2 shadow-inner">`;
-                        html += `<h5 class="text-orange-400 font-bold text-sm md:text-base mb-1">${boldHeaderMatch[1]}</h5>`;
-                        inHighlightBox = true;
-                        return;
-                    }
-
-                    const formattedLine = line.replace(/\*\*(.+?)\*\*/g, '<strong class="text-orange-300 font-semibold">$1</strong>');
-                    const listMatch = formattedLine.match(/^((?:\d+|[a-zA-Z])[\.\)]|[-•*])\s+(.+)$/);
-                    const textSizeCls = inHighlightBox ? 'text-xs md:text-sm text-gray-100' : 'text-xs md:text-base text-gray-200';
-                    const marginCls = inHighlightBox ? '' : 'mb-2';
-
-                    if (listMatch) {
-                        const bulletMarker = listMatch[1];
-                        const itemBody = listMatch[2];
-                        html += `
-                            <div class="flex items-start gap-2.5 ${textSizeCls} leading-relaxed ${marginCls}">
-                                <span class="shrink-0 font-semibold min-w-[1.5rem] text-left">${bulletMarker}</span>
-                                <div class="flex-1 min-w-0 text-justify-custom">${itemBody}</div>
-                            </div>
-                        `;
-                    } else {
-                        html += `<p class="${textSizeCls} leading-relaxed text-justify-custom ${marginCls}">${formattedLine}</p>`;
-                    }
-                });
-
-                if (inHighlightBox) {
-                    html += '</div>';
+            renderRichTextWithMedia(text) {
+                if (!text) return '';
+                const trimmed = String(text).trim();
+                if (/^https?:\/\/\S+$/i.test(trimmed)) {
+                    return `<div class="media-container">${this.formatMediaEmbed(trimmed)}</div>`;
                 }
-                return html;
+                return this.parseMediaTags(trimmed);
             },
 
             renderMateri(materi) {
