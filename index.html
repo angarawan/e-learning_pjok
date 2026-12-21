@@ -290,12 +290,12 @@
 
                     <div class="pt-3 mt-2 border-t border-white/10 space-y-1">
                         <p id="sidebarMenuLabel" class="px-4 text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1.5">Fitur Pendukung</p>
+                        <a href="#" onclick="app.navigateTo('kesepakatan'); return false;" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-300 hover:bg-white/10" data-target="kesepakatan"><i class="fa-solid fa-handshake-angle w-5 text-amber-400 shrink-0"></i> <span class="nav-text truncate">Kesepakatan Kelas</span></a>
+                        <a href="#" onclick="app.navigateTo('izin'); return false;" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-300 hover:bg-white/10" data-target="izin"><i class="fa-solid fa-file-medical w-5 text-rose-400 shrink-0"></i> <span class="nav-text truncate">Pengajuan Izin</span></a>
                         <a href="#" onclick="app.navigateTo('kalkulator'); return false;" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-300 hover:bg-white/10" data-target="kalkulator"><i class="fa-solid fa-heart-pulse w-5 text-emerald-400 shrink-0"></i> <span class="nav-text truncate">Kalkulator Kebugaran</span></a>
                         <a href="#" onclick="app.navigateTo('glosarium'); return false;" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-300 hover:bg-white/10" data-target="glosarium"><i class="fa-solid fa-spell-check w-5 text-sky-400 shrink-0"></i> <span class="nav-text truncate">Glosarium PJOK</span></a>
                         <a href="#" onclick="app.navigateTo('kisikisi'); return false;" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-300 hover:bg-white/10" data-target="kisikisi"><i class="fa-solid fa-table-list w-5 text-indigo-400 shrink-0"></i> <span class="nav-text truncate">Kisi-Kisi</span></a>
                         <a href="#" onclick="app.navigateTo('latihan'); return false;" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-300 hover:bg-white/10" data-target="latihan"><i class="fa-solid fa-pen-to-square w-5 text-violet-400 shrink-0"></i> <span class="nav-text truncate">Latihan Soal</span></a>
-                        <a href="#" onclick="app.navigateTo('kesepakatan'); return false;" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-300 hover:bg-white/10" data-target="kesepakatan"><i class="fa-solid fa-handshake-angle w-5 text-amber-400 shrink-0"></i> <span class="nav-text truncate">Kesepakatan Kelas</span></a>
-                        <a href="#" onclick="app.navigateTo('izin'); return false;" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-300 hover:bg-white/10" data-target="izin"><i class="fa-solid fa-file-medical w-5 text-rose-400 shrink-0"></i> <span class="nav-text truncate">Pengajuan Izin</span></a>
                     </div>
                 </nav>
                 
@@ -1312,7 +1312,7 @@
     </div>
 
     <script>
-        const GAS_URL = "https://script.google.com/macros/s/AKfycbyZVZnUudpmDfvxrKPs5JLLM-ov-suTmBHoc4wHkenNaL2yUxhc7hc1Esqo-_6xvtN_/exec";
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbxONH692YJwJ9W-wCS4TjkSCTxV-oXIaa8aMEuD067hBuiil1wmom44WYmBfSmPBkgR/exec";
         const STORAGE_KEY = "pjok_digital_session_v1";
         window.app = window.app || {};
 
@@ -2195,6 +2195,7 @@
                         this.initIzinSignaturePad('ortu');
                         this.initIzinSignaturePad('murid');
                         this.refreshIzinGps();
+                        this.startIzinCamera();
                     }, 100);
                 } else {
                     if (typeof this.stopIzinCamera === 'function') this.stopIzinCamera();
@@ -4079,17 +4080,29 @@
 
             getKopSuratHtml() {
                 return `
-  <div class="kop-wrap">
-    <img src="kop-sman1tejakula.jpg" alt="Kop SMA Negeri 1 Tejakula" class="kop-img" onerror="this.onerror=null; this.src='kop-sman1tejakula.png'; this.onerror=function(){ this.style.display='none'; var fb=this.nextElementSibling; if(fb) fb.style.display='block'; };">
-    <div class="kop-fallback" style="display:none;">
-      <div class="kop-aksara-top">ᬧᬾᬫᭂᬃᬦᭂᬢᬄ ᬧᭂᬃᭀᬧᬶᬦ᭄ᬲᬶ ᬩᬮᬶ</div>
-      <div class="kop-prov">PEMERINTAH PROVINSI BALI</div>
-      <div class="kop-aksara-mid">ᬲ᭄ᬫᬦ᭄ ᬫᭂᬕᬭᬶ ᭱ ᬢᬾᬚᬓᬸᬮ</div>
-      <div class="kop-school">SMA NEGERI 1 TEJAKULA</div>
-      <div class="kop-aksara-sub">ᬚᬮᬦ᭄ ᬲᬶᬂᬕᬭᬚ ᬳᬫ᭄ᬮᬧᬸᬭ ᬤᬾᬲ ᬢᬾᬚᬓᬸᬮ ᬓᬾᬘᬫᬢᬦ᭄ ᬢᬾᬚᬓᬸᬮ ᬓᬩᬹᬧᬢᬾᬦ᭄ ᬩᬸᬮᬾᬮᬾᬂ</div>
-      <div class="kop-addr">Jalan Singaraja-Amlapura Desa Tejakula Kecamatan Tejakula Kabupaten Buleleng Provinsi Bali</div>
-      <div class="kop-contact">Laman : <u>www.smanegerisatutejakula.sch.id</u> &nbsp;E-Mail : <u>smanegeri1tejakula@gmail.com</u></div>
-      <div class="kop-meta">NPSN : 50100282 &nbsp;NSS : 30.1.22.01.00.037 &nbsp;Telp : (0362)3304516 &nbsp;Kode Pos : 81173</div>
+  <div class="kop-wrap" style="padding-top:6px;">
+    <img src="kop-sman1tejakula.jpg" alt="Kop SMA Negeri 1 Tejakula" class="kop-img" style="width:100%; max-height:145px; object-fit:contain; display:block; margin:0 auto;" onerror="this.onerror=null; this.src='kop-sman1tejakula.png'; this.onerror=function(){ this.style.display='none'; var fb=this.nextElementSibling; if(fb) fb.style.display='block'; };">
+    <div class="kop-fallback" style="display:none; padding-top:4px;">
+      <table style="width:100%; border-collapse:collapse; margin:0;">
+        <tr>
+          <td style="width:92px; text-align:left; vertical-align:middle; padding:0;">
+            <img src="logo Provinsi Bali.webp" alt="Logo Provinsi Bali" style="width:80px; height:80px; object-fit:contain; display:block;" onerror="this.onerror=null; this.src='logo-bali.png';">
+          </td>
+          <td style="text-align:center; vertical-align:middle; padding:2px 8px; line-height:1.45;">
+            <div class="kop-aksara-top" style="font-family:'Noto Sans Balinese', sans-serif; font-size:11.5px; color:#0f172a; line-height:1.85; padding-top:4px;">ᬧᬾᬫᭂᬭᬶᬦ᭄ᬢᬄ ᬧ᭄ᬭᭀᬯᬶᬦ᭄ᬲᬶ ᬩᬮᬶ</div>
+            <div class="kop-prov" style="font-size:13px; font-weight:bold; color:#0f172a; letter-spacing:0.3px;">PEMERINTAH PROVINSI BALI</div>
+            <div class="kop-aksara-mid" style="font-family:'Noto Sans Balinese', sans-serif; font-size:11.5px; color:#0f172a; line-height:1.85; margin-top:2px;">ᬲ᭄ᬫᬦ᭄ ᬫᭂᬕᬭᬶ ᭱ ᬢᬾᬚᬓᬸᬮ</div>
+            <div class="kop-school" style="font-size:18px; font-weight:900; color:#0f172a; letter-spacing:0.4px; margin-top:2px;">SMA NEGERI 1 TEJAKULA</div>
+            <div class="kop-aksara-sub" style="font-family:'Noto Sans Balinese', sans-serif; font-size:9px; color:#1e293b; line-height:1.85; margin-top:2px;">ᬚᬮᬦ᭄ ᬲᬶᬂᬕᬭᬚ-ᬳᬫ᭄ᬮᬧᬸᬭ ᬤᬾᬲ ᬢᬾᬚᬓᬸᬮ ᬓᬾᬘᬫᬢᬦ᭄ ᬢᬾᬚᬓᬸᬮ ᬓᬩᬹᬧᬢᬾᬦ᭄ ᬩᬸᬮᬾᬮᬾᬂ</div>
+            <div class="kop-addr" style="font-size:9.5px; color:#0f172a; margin-top:3px;">Jalan Singaraja-Amlapura Desa Tejakula Kecamatan Tejakula Kabupaten Buleleng Provinsi Bali</div>
+            <div class="kop-contact" style="font-size:9.2px; color:#0f172a; margin-top:1px;">Laman: <u>www.smanegerisatutejakula.sch.id</u> &nbsp;&nbsp;E-Mail: <u>smanegeri1tejakula@gmail.com</u></div>
+            <div class="kop-meta" style="font-size:9.2px; font-weight:bold; color:#0f172a; margin-top:1px;">NPSN: 50100282 &nbsp;NSS: 30.1.22.01.00.037 &nbsp;Telp: (0362)3304516 &nbsp;Kode Pos: 81173</div>
+          </td>
+          <td style="width:92px; text-align:right; vertical-align:middle; padding:0;">
+            <img src="Logo_SMAN_1_Tejakula.png" alt="Logo SMA Negeri 1 Tejakula" style="width:80px; height:80px; object-fit:contain; display:block; margin-left:auto;" onerror="this.onerror=null; this.src='logo-sman1tejakula.png';">
+          </td>
+        </tr>
+      </table>
     </div>
   </div>`;
             },
